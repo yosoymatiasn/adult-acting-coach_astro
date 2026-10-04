@@ -15,13 +15,21 @@ const sessions = classSessions.filter(
   (session) =>
     session.classSlug === classData.slug && isUpcomingSession(session.date)
 )
-const pricingSession = sessions.find(
-  (session) => session.earlyPrice && session.doorPrice
+const pricingGroups = Array.from(
+  new Map(
+    sessions.map((session) => [
+      `${session.date.slice(0, 4)}-${session.price ?? classData.price}-${session.earlyPrice}-${session.doorPrice}-${session.earlyBirdDays}`,
+      session,
+    ])
+  ).values()
 )
-const priceNote = pricingSession
-  ? `Early $${pricingSession.earlyPrice} when reserved ${pricingSession.earlyBirdDays ?? 14}+ days ahead · $${pricingSession.doorPrice} at the door`
-  : null
 const venue = sessions.find((session) => session.venue)?.venue
+const earlyWindows = new Set(
+  pricingGroups
+    .filter((session) => session.earlyPrice)
+    .map((session) => session.earlyBirdDays ?? 14)
+)
+const sharedEarlyWindow = earlyWindows.size === 1 ? [...earlyWindows][0] : null
 
 const getSessionBadge = (date: string) => {
   const daysUntil = Math.ceil(
@@ -38,15 +46,43 @@ const getSessionBadge = (date: string) => {
   {
     sessions.length > 0 ? (
       <>
-        <div class="flex items-end justify-between gap-4">
-          <div>
-            <p class="text-xs uppercase tracking-wide text-gray-500">Price</p>
-            <p class="mt-2 text-4xl font-semibold">${classData.price}</p>
-            {priceNote && (
-              <p class="mt-2 text-sm font-medium text-gray-600">{priceNote}</p>
-            )}
-          </div>
-        </div>
+        <section aria-label="Session pricing">
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Pricing
+          </h2>
+          <dl class="mt-2 divide-y divide-gray-200">
+            {pricingGroups.map((session) => (
+              <div class="py-4 first:pt-2 last:pb-0">
+                <div class="flex items-baseline justify-between gap-4">
+                  <dt class="text-base font-medium text-gray-700">
+                    {session.date.slice(0, 4)} sessions
+                  </dt>
+                  <dd class="text-3xl font-semibold tabular-nums text-gray-950">
+                    ${session.price ?? classData.price}
+                  </dd>
+                </div>
+                {session.earlyPrice && session.doorPrice && (
+                  <dd class="mt-1 text-sm leading-6 text-gray-600">
+                    Early ${session.earlyPrice} · At the door $
+                    {session.doorPrice}
+                    {!sharedEarlyWindow && (
+                      <span class="block">
+                        Early pricing requires payment at least{' '}
+                        {session.earlyBirdDays ?? 14} days before the session.
+                      </span>
+                    )}
+                  </dd>
+                )}
+              </div>
+            ))}
+          </dl>
+          {sharedEarlyWindow && (
+            <p class="mt-4 text-sm leading-6 text-gray-500">
+              Early pricing requires payment at least {sharedEarlyWindow} days
+              before the session.
+            </p>
+          )}
+        </section>
 
         {venue && (
           <div class="mt-6 rounded-lg border border-purple/15 bg-purple/5 p-4">

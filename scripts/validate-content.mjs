@@ -66,8 +66,8 @@ for (const session of sessions) {
   if (hasCompletePricing && classData) {
     const standardPrice = session.price ?? classData.price
     assert(
-      session.earlyPrice < standardPrice && session.doorPrice > standardPrice,
-      `${label} pricing must bracket its standard price`
+      session.earlyPrice < standardPrice && session.doorPrice >= standardPrice,
+      `${label} early pricing must be below standard and at-door pricing must be at least standard`
     )
     assert(
       Number.isInteger(session.earlyBirdDays) && session.earlyBirdDays > 0,

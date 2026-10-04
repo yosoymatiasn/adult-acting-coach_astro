@@ -72,6 +72,7 @@ export const formatDate = (dateString: string) => {
       weekday: 'short',
       month: 'short',
       day: 'numeric',
+      year: 'numeric',
     }),
     time: date.toLocaleTimeString('en-US', {
       ...dateTimeFormatterOptions,

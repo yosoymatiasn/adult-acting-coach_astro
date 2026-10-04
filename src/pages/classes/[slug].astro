@@ -24,9 +24,10 @@ export async function getStaticPaths() {
 
 const { classData } = Astro.props
 const attendance =
-  classData.slug === 'improv-for-the-55-crowd'
+  classData.details.attendance ??
+  (classData.slug === 'improv-for-the-55-crowd'
     ? 'Adults 55+ at every experience level.'
-    : 'Adults 18+ — beginners through experienced performers.'
+    : 'Adults 18+ — beginners through experienced performers.')
 
 const meta: Metadata = {
   title: `${classData.title} | Sara Rogers Acting`,
@@ -40,7 +41,9 @@ const meta: Metadata = {
 <PageLayout meta={meta}>
   <RegistrationForm />
   <div class="max-w-6xl mx-auto px-6 pb-12 pt-28 md:pt-36">
-    <div class="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-12 lg:items-start">
+    <div
+      class="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:grid-rows-[min-content_1fr] lg:gap-12 lg:items-start"
+    >
       <section class="lg:col-start-1">
         <p class="text-sm font-semibold uppercase tracking-widest text-purple">
           {classData.type}

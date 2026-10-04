@@ -17,6 +17,7 @@ export type TClass = {
     format: string
     focus: string[]
     bring?: string
+    attendance?: string
   }
 }
 
@@ -450,5 +451,85 @@ export const classes: TClass[] = [
         'Bring a notebook, water, and a short topic idea you could speak about.',
     },
     price: 75,
+  },
+  {
+    slug: 'ai-and-the-actor-workshop',
+    title: 'AI and the Actor: What Do I Do Now?',
+    type: ClassType.Workshop,
+    duration: '3 hours',
+    dayOfWeek: 'Saturday',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/a/d/0/e/highres_513944302.jpeg',
+    description:
+      'A hands-on acting workshop with Sara Rogers exploring ChatGPT as another tool for scene work. Work in two-person scenes on camera, watch playback, and try adjustments with coaching. AI makes suggestions. You make the artistic choices.',
+    details: {
+      bestFor:
+        'Beginning and experienced actors, including anyone new to AI or unsure about using it.',
+      format:
+        'Three hours of shared ChatGPT demonstrations, scene work, camera playback, discussion, and coaching. This is an acting workshop, not a technical computer class.',
+      focus: [
+        'Character objectives, motivations, relationships, and backstory',
+        'Script questions and different choices within a scene',
+        'Trying those choices on camera with playback and coaching',
+        'Awareness of permissions involving your face, voice, likeness, and performances; this is not a legal seminar',
+      ],
+      bring:
+        'No computer or technical knowledge needed. Bring your curiosity and willingness to work. Please arrive 10 minutes early.',
+    },
+    price: 100,
+  },
+  {
+    slug: 'creative-drama-for-communication-workshop',
+    title: 'Creative Drama for Communication',
+    type: ClassType.Workshop,
+    duration: '3 hours',
+    dayOfWeek: 'Saturday',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/a/d/0/e/highres_513944302.jpeg',
+    description:
+      'Practice speaking, listening, and connecting with others through creative drama, improvisation, storytelling, and communication exercises with Sara Rogers. No acting experience is needed.',
+    details: {
+      bestFor:
+        'Adults who want to communicate more comfortably at work, in interviews, on stage, or in everyday conversations.',
+      attendance:
+        'Adults with or without acting experience. Participants may pass, observe, or modify an exercise.',
+      format:
+        'A three-hour workshop with partner exercises, improvised scenes, storytelling, and a 10-minute break. This is a communication workshop, not therapy.',
+      focus: [
+        'Listening without planning your next response',
+        'Voice, body language, and speaking clearly',
+        'Making respectful requests and setting boundaries',
+        'Telling a short, focused story',
+        'Giving and receiving feedback and responding when a conversation changes',
+      ],
+      bring: 'Please arrive approximately 10 minutes early.',
+    },
+    price: 100,
+  },
+  {
+    slug: 'three-acts-of-production-workshop',
+    title: 'Three Acts of Production with Betty Bennett',
+    type: ClassType.Workshop,
+    duration: '3 hours',
+    dayOfWeek: 'Saturday',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/9/9/a/b/highres_536379339.jpeg',
+    description:
+      'Follow a film crew’s journey from pre-production through filming and wrap with script supervisor and filmmaker Betty Bennett. Drawing on her work on Miami Vice, Burn Notice, The L Word, and Ace Ventura, Betty shares how a production comes together and how each department contributes.',
+    details: {
+      bestFor:
+        'Actors, aspiring crew members, directors, producers, screenwriters, film students, and educators.',
+      attendance:
+        'Beginners and seasoned professionals who want to understand how a film production runs.',
+      format:
+        'A three-hour workshop led by Betty Bennett, covering preparation, work on set, and carrying a production through wrap.',
+      focus: [
+        'Pre-production: contracts, responsibilities, pay, reading the script, and script breakdowns',
+        'Production: communication between departments, roles on set, and safety',
+        'Mid-show fatigue through wrap: staying focused, supporting crew members, and completing responsibilities',
+      ],
+      bring: 'Please arrive 10 minutes early.',
+    },
+    price: 100,
   },
 ]
