@@ -458,8 +458,7 @@ export const classes: TClass[] = [
     type: ClassType.Workshop,
     duration: '3 hours',
     dayOfWeek: 'Saturday',
-    imageUrl:
-      'https://secure.meetupstatic.com/photos/event/a/d/0/e/highres_513944302.jpeg',
+    imageUrl: '/ai-and-the-actor.jpeg',
     description:
       'A hands-on acting workshop with Sara Rogers exploring ChatGPT as another tool for scene work. Work in two-person scenes on camera, watch playback, and try adjustments with coaching. AI makes suggestions. You make the artistic choices.',
     details: {

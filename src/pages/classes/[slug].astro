@@ -6,6 +6,7 @@ import { sessions as classSessions } from '../../data/classes/sessions'
 import PageLayout from '../../layouts/PageLayout.astro'
 import Image from 'astro/components/Image.astro'
 import { createMetaDescription, type Metadata } from '../../utils/seo'
+import { isUpcomingSession } from '../../helpers/listingHelpers'
 
 export async function getStaticPaths() {
   return classes.map((classData) => ({
@@ -22,7 +23,11 @@ export async function getStaticPaths() {
   }))
 }
 
-const { classData } = Astro.props
+const { classData, sessions } = Astro.props
+const nextSession = sessions
+  .filter((session) => isUpcomingSession(session.date))
+  .sort((a, b) => a.date.localeCompare(b.date))[0]
+const imageUrl = nextSession?.imageUrl ?? classData.imageUrl
 const attendance =
   classData.details.attendance ??
   (classData.slug === 'improv-for-the-55-crowd'
@@ -33,7 +38,7 @@ const meta: Metadata = {
   title: `${classData.title} | Sara Rogers Acting`,
   description: createMetaDescription(classData.description),
   url: `https://adultactingcoach.com/classes/${classData.slug}`,
-  image: classData.imageUrl,
+  image: new URL(imageUrl, 'https://adultactingcoach.com').href,
   imageAlt: classData.title,
 }
 ---
@@ -59,7 +64,7 @@ const meta: Metadata = {
         class="order-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-24"
       >
         <Image
-          src={classData.imageUrl}
+          src={imageUrl}
           alt={classData.title}
           width={900}
           height={600}

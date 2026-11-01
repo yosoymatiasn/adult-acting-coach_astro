@@ -3,6 +3,7 @@ export type TSession = {
   date: string
   endDate?: string
   url: string
+  imageUrl?: string
   price?: number
   earlyPrice?: number
   doorPrice?: number
@@ -26,6 +27,8 @@ export const sessions: TSession[] = [
     classSlug: 'auditioning-for-camera',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/310750503/?eventOrigin=group_events_list',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/9/a/f/0/highres_523899664.jpeg',
     date: '2026-06-22T18:30:00',
     endDate: '2026-06-22T21:30:00',
     earlyPrice: 275,
@@ -36,6 +39,8 @@ export const sessions: TSession[] = [
     classSlug: 'picking-your-monologue-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/310665395/?eventOrigin=group_events_list',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/d/a/5/b/highres_494575899.jpeg',
     date: '2026-07-11T12:00',
     endDate: '2026-07-11T15:00:00',
     earlyPrice: 65,
@@ -46,6 +51,8 @@ export const sessions: TSession[] = [
     classSlug: 'step-one-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/310616940/?eventOrigin=group_events_list',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/7/b/1/f/highres_535171519.jpeg',
     date: '2026-07-18T12:00:00',
     endDate: '2026-07-18T15:00:00',
     earlyPrice: 65,
@@ -56,6 +63,8 @@ export const sessions: TSession[] = [
     classSlug: 'a-taste-of-improv-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/310618183/?eventOrigin=group_events_list',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/9/2/0/highres_518762336.jpeg',
     date: '2026-08-08T12:00',
     endDate: '2026-08-08T15:00:00',
     earlyPrice: 65,
@@ -66,6 +75,8 @@ export const sessions: TSession[] = [
     classSlug: 'monologues-and-scenes',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/310753318/?eventOrigin=group_events_list',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/8/a/a/9/highres_515555497.jpeg',
     date: '2026-08-10T18:30:00',
     endDate: '2026-08-10T21:30:00',
     earlyPrice: 275,
@@ -77,6 +88,8 @@ export const sessions: TSession[] = [
     classSlug: 'public-speaking-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/310660697/?eventOrigin=group_events_list',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/6/f/1/1/highres_529768433.jpeg',
     date: '2026-08-29T12:00:00',
     endDate: '2026-08-29T15:00:00',
     earlyPrice: 65,
@@ -87,6 +100,8 @@ export const sessions: TSession[] = [
     classSlug: 'step-one-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/310616975/?eventOrigin=group_events_list',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/6/b/e/e/highres_535947630.jpeg',
     date: '2026-09-19T12:00:00',
     endDate: '2026-09-19T15:00:00',
     earlyPrice: 65,
@@ -97,6 +112,8 @@ export const sessions: TSession[] = [
     classSlug: 'a-taste-of-improv-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/310618219/?eventOrigin=group_events_list',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/9/2/0/highres_518762336.jpeg',
     date: '2026-10-03T12:00',
     endDate: '2026-10-03T15:00:00',
     earlyPrice: 65,
@@ -107,6 +124,8 @@ export const sessions: TSession[] = [
     classSlug: 'working-your-monologue-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/310630985/?eventOrigin=group_events_list',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/d/1/a/f/highres_524213679.jpeg',
     date: '2026-10-17T12:00:00',
     endDate: '2026-10-17T15:00:00',
     earlyPrice: 65,
@@ -117,6 +136,8 @@ export const sessions: TSession[] = [
     classSlug: 'improvisation',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/310768790/?eventOrigin=group_events_list',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/8/d/5/6/highres_515556182.jpeg',
     date: '2026-10-19T18:30:00',
     endDate: '2026-10-19T21:30:00',
     earlyPrice: 275,
@@ -128,6 +149,8 @@ export const sessions: TSession[] = [
     classSlug: 'step-one-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/310616991/?eventOrigin=group_events_list',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/a/7/d/3/highres_535962963.jpeg',
     date: '2026-11-14T12:00:00',
     endDate: '2026-11-14T15:00:00',
     earlyPrice: 65,
@@ -138,6 +161,8 @@ export const sessions: TSession[] = [
     classSlug: 'public-speaking-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/310660066/?eventOrigin=group_events_list',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/6/f/1/1/highres_529768433.jpeg',
     date: '2026-11-28T12:00:00',
     endDate: '2026-11-28T15:00:00',
     earlyPrice: 65,
@@ -148,6 +173,8 @@ export const sessions: TSession[] = [
     classSlug: 'auditioning-for-camera',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316570402/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/b/8/3/6/highres_536507158.jpeg',
     date: '2027-01-11T18:30:00',
     endDate: '2027-01-11T21:30:00',
     price: 350,
@@ -159,6 +186,8 @@ export const sessions: TSession[] = [
     classSlug: 'monologues-and-scenes',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316571110/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/c/3/e/b/highres_536570155.jpeg',
     date: '2027-03-08T18:30:00',
     endDate: '2027-03-08T21:30:00',
     price: 425,
@@ -170,6 +199,8 @@ export const sessions: TSession[] = [
     classSlug: 'improvisation',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316571601/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/8/b/d/1/highres_536555793.jpeg',
     date: '2027-05-03T18:30:00',
     endDate: '2027-05-03T21:30:00',
     price: 350,
@@ -181,6 +212,8 @@ export const sessions: TSession[] = [
     classSlug: 'auditioning-for-camera',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316570862/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/c/4/2/f/highres_536570223.jpeg',
     date: '2027-06-21T18:30:00',
     endDate: '2027-06-21T21:30:00',
     price: 350,
@@ -192,6 +225,8 @@ export const sessions: TSession[] = [
     classSlug: 'monologues-and-scenes',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316571359/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/c/4/6/e/highres_536570286.jpeg',
     date: '2027-08-16T18:30:00',
     endDate: '2027-08-16T21:30:00',
     price: 425,
@@ -203,6 +238,8 @@ export const sessions: TSession[] = [
     classSlug: 'improvisation',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316571836/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/c/5/6/6/highres_536570534.jpeg',
     date: '2027-10-25T18:30:00',
     endDate: '2027-10-25T21:30:00',
     price: 350,
@@ -214,6 +251,8 @@ export const sessions: TSession[] = [
     classSlug: 'step-one-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316614780/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/8/4/d/1/highres_536554001.jpeg',
     date: '2027-01-16T12:00:00',
     endDate: '2027-01-16T15:00:00',
     price: 100,
@@ -225,6 +264,8 @@ export const sessions: TSession[] = [
     classSlug: 'public-speaking-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316668259/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/8/6/9/7/highres_536554455.jpeg',
     date: '2027-01-23T12:00:00',
     endDate: '2027-01-23T15:00:00',
     price: 100,
@@ -236,6 +277,8 @@ export const sessions: TSession[] = [
     classSlug: 'a-taste-of-improv-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316712737/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/9/2/0/highres_518762336.jpeg',
     date: '2027-02-06T12:00:00',
     endDate: '2027-02-06T15:00:00',
     price: 100,
@@ -247,6 +290,8 @@ export const sessions: TSession[] = [
     classSlug: 'three-acts-of-production-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316772800/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/9/9/a/b/highres_536379339.jpeg',
     date: '2027-02-13T12:00:00',
     endDate: '2027-02-13T15:00:00',
     price: 100,
@@ -258,6 +303,7 @@ export const sessions: TSession[] = [
     classSlug: 'ai-and-the-actor-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316710857/',
+    imageUrl: '/ai-and-the-actor.jpeg',
     date: '2027-02-20T12:00:00',
     endDate: '2027-02-20T15:00:00',
     price: 100,
@@ -269,6 +315,8 @@ export const sessions: TSession[] = [
     classSlug: 'step-one-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316616209/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/8/4/f/8/highres_536554040.jpeg',
     date: '2027-03-06T12:00:00',
     endDate: '2027-03-06T15:00:00',
     price: 100,
@@ -280,6 +328,8 @@ export const sessions: TSession[] = [
     classSlug: 'cold-reading-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316714598/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/b/0/c/6/highres_494625254.jpeg',
     date: '2027-03-20T12:00:00',
     endDate: '2027-03-20T15:00:00',
     price: 100,
@@ -291,6 +341,8 @@ export const sessions: TSession[] = [
     classSlug: 'ai-and-the-actor-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316710084/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/8/8/1/e/highres_536554846.jpeg',
     date: '2027-04-03T12:00:00',
     endDate: '2027-04-03T15:00:00',
     price: 100,
@@ -302,6 +354,8 @@ export const sessions: TSession[] = [
     classSlug: 'a-taste-of-improv-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316713294/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/9/2/0/highres_518762336.jpeg',
     date: '2027-04-17T12:00:00',
     endDate: '2027-04-17T15:00:00',
     price: 100,
@@ -313,6 +367,8 @@ export const sessions: TSession[] = [
     classSlug: 'step-one-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316616454/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/8/5/0/5/highres_536554053.jpeg',
     date: '2027-05-08T12:00:00',
     endDate: '2027-05-08T15:00:00',
     price: 100,
@@ -324,6 +380,8 @@ export const sessions: TSession[] = [
     classSlug: 'public-speaking-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316668566/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/6/f/1/1/highres_529768433.jpeg',
     date: '2027-05-22T12:00:00',
     endDate: '2027-05-22T15:00:00',
     price: 100,
@@ -335,6 +393,8 @@ export const sessions: TSession[] = [
     classSlug: 'creative-drama-for-communication-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316650008/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/8/a/3/7/highres_536555383.jpeg',
     date: '2027-06-12T12:00:00',
     endDate: '2027-06-12T15:00:00',
     price: 100,
@@ -346,6 +406,8 @@ export const sessions: TSession[] = [
     classSlug: 'ai-and-the-actor-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316711523/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/a/d/0/e/highres_513944302.jpeg',
     date: '2027-06-26T12:00:00',
     endDate: '2027-06-26T15:00:00',
     price: 100,
@@ -357,6 +419,8 @@ export const sessions: TSession[] = [
     classSlug: 'step-one-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316616496/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/8/5/2/8/highres_536554088.jpeg',
     date: '2027-07-10T12:00:00',
     endDate: '2027-07-10T15:00:00',
     price: 100,
@@ -368,6 +432,8 @@ export const sessions: TSession[] = [
     classSlug: 'public-speaking-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316668769/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/6/f/1/1/highres_529768433.jpeg',
     date: '2027-07-24T12:00:00',
     endDate: '2027-07-24T15:00:00',
     price: 100,
@@ -379,6 +445,8 @@ export const sessions: TSession[] = [
     classSlug: 'a-taste-of-improv-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316713330/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/9/2/0/highres_518762336.jpeg',
     date: '2027-08-07T12:00:00',
     endDate: '2027-08-07T15:00:00',
     price: 100,
@@ -390,6 +458,8 @@ export const sessions: TSession[] = [
     classSlug: 'ai-and-the-actor-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316711799/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/8/8/4/c/highres_536554892.jpeg',
     date: '2027-08-21T12:00:00',
     endDate: '2027-08-21T15:00:00',
     price: 100,
@@ -401,6 +471,8 @@ export const sessions: TSession[] = [
     classSlug: 'step-one-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316617071/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/8/5/5/4/highres_536554132.jpeg',
     date: '2027-09-11T12:00:00',
     endDate: '2027-09-11T15:00:00',
     price: 100,
@@ -412,6 +484,8 @@ export const sessions: TSession[] = [
     classSlug: 'public-speaking-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316668865/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/6/f/1/1/highres_529768433.jpeg',
     date: '2027-09-25T12:00:00',
     endDate: '2027-09-25T15:00:00',
     price: 100,
@@ -423,6 +497,8 @@ export const sessions: TSession[] = [
     classSlug: 'ai-and-the-actor-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316711907/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/8/8/6/7/highres_536554919.jpeg',
     date: '2027-10-09T12:00:00',
     endDate: '2027-10-09T15:00:00',
     price: 100,
@@ -434,6 +510,8 @@ export const sessions: TSession[] = [
     classSlug: 'public-speaking-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316668956/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/6/f/1/1/highres_529768433.jpeg',
     date: '2027-10-30T12:00:00',
     endDate: '2027-10-30T15:00:00',
     price: 100,
@@ -445,6 +523,8 @@ export const sessions: TSession[] = [
     classSlug: 'step-one-workshop',
     venue: artServeVenue,
     url: 'https://www.meetup.com/south-florida-actors/events/316617771/',
+    imageUrl:
+      'https://secure.meetupstatic.com/photos/event/8/5/5/f/highres_536554143.jpeg',
     date: '2027-11-13T12:00:00',
     endDate: '2027-11-13T15:00:00',
     price: 100,
