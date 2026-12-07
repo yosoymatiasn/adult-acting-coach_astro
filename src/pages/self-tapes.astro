@@ -1,5 +1,5 @@
 ---
-import { saraPhone } from '../data/contact'
+import { saraPhone, selfTapeInquiryTopic } from '../data/contact'
 import PageLayout from '../layouts/PageLayout.astro'
 import type { Metadata } from '../utils/seo'
 import Image from 'astro/components/Image.astro'
@@ -12,6 +12,7 @@ const meta: Metadata = {
   url: 'https://adultactingcoach.com/self-tapes',
 }
 
+const selfTapeContactHref = `/contact?topic=${selfTapeInquiryTopic}`
 const selfTapeImage =
   'https://secure.meetupstatic.com/photos/event/4/7/a/9/event_474678345.webp?w=640'
 
@@ -59,10 +60,10 @@ const sessionSteps = [
           coach, so you can send in a confident, polished audition.
         </p>
         <a
-          href="/contact"
+          href={selfTapeContactHref}
           class="mt-8 inline-flex min-h-12 items-center justify-center rounded-md bg-purple px-6 py-3 text-lg font-semibold text-white shadow-sm transition hover:bg-purple-light"
         >
-          Schedule a self-tape
+          Request a self-tape
         </a>
         <p class="mt-4 text-lg leading-7 text-gray-700">
           For faster service, call Sara at{' '}
@@ -197,10 +198,10 @@ const sessionSteps = [
 
     <section class="border-b border-gray-300 py-16">
       <a
-        href="/contact"
+        href={selfTapeContactHref}
         class="inline-flex min-h-12 items-center justify-center rounded-md bg-purple px-6 py-3 text-lg font-semibold text-white shadow-sm transition hover:bg-purple-light"
       >
-        Schedule a Self-Tape
+        Request a self-tape
       </a>
       <p class="mt-4 text-lg leading-7 text-gray-700">
         For faster service, call Sara at{' '}

@@ -1,5 +1,11 @@
 ---
 import { saraPhone } from '../data/contact'
+
+interface Props {
+  enableInquiryTopic?: boolean
+}
+
+const { enableInquiryTopic = false } = Astro.props
 ---
 
 <!-- Contact Form -->
@@ -10,6 +16,7 @@ import { saraPhone } from '../data/contact'
   netlify-honeypot="bot-field"
   class="w-full max-w-2xl rounded-xl bg-white p-6 shadow-xl sm:p-7"
   id="contact-form"
+  data-enable-inquiry-topic={enableInquiryTopic ? 'true' : undefined}
 >
   <input type="hidden" name="form-name" value="contact" />
   <input type="hidden" name="summary" id="contact-summary" />
@@ -26,7 +33,10 @@ import { saraPhone } from '../data/contact'
       <p class="text-sm font-semibold uppercase tracking-wide text-purple">
         Contact Sara
       </p>
-      <h2 class="mt-1 text-2xl font-semibold text-gray-900">
+      <h2
+        id="contact-heading"
+        class="mt-1 text-2xl font-semibold text-gray-900"
+      >
         Start a conversation
       </h2>
     </div>
@@ -84,6 +94,14 @@ import { saraPhone } from '../data/contact'
       <label for="message" class="text-sm font-semibold text-gray-800">
         Message
       </label>
+      {
+        enableInquiryTopic && (
+          <p id="contact-deadline" hidden class="mt-1 text-sm text-gray-600">
+            Include your audition deadline, with the date, time, and time zone
+            if you know them.
+          </p>
+        )
+      }
       <textarea
         required
         id="message"
@@ -135,6 +153,27 @@ import { saraPhone } from '../data/contact'
 
 <!-- Form Submission Script -->
 <script>
+  import { selfTapeInquiryTopic } from '../data/contact'
+
+  const contactForm = document.querySelector<HTMLFormElement>('#contact-form')
+  const isSelfTapeInquiry =
+    contactForm?.hasAttribute('data-enable-inquiry-topic') &&
+    new URLSearchParams(window.location.search).get('topic') ===
+      selfTapeInquiryTopic
+
+  if (isSelfTapeInquiry) {
+    const heading = document.getElementById('contact-heading')
+    const deadline = document.getElementById('contact-deadline')
+
+    if (heading) heading.textContent = 'Request a self-tape session'
+    if (deadline) {
+      deadline.hidden = false
+      document
+        .getElementById('message')
+        ?.setAttribute('aria-describedby', deadline.id)
+    }
+  }
+
   const handleSubmit = (e: SubmitEvent) => {
     e.preventDefault()
     const form = e.target as HTMLFormElement
@@ -142,20 +181,14 @@ import { saraPhone } from '../data/contact'
     const errorMessage = document.getElementById('contact-error')
 
     const formData = new FormData(form)
-    const data = new URLSearchParams()
-    const summaryInput = document.getElementById(
-      'contact-summary'
-    ) as HTMLInputElement
     const fullName = String(formData.get('fullName')).trim()
-
-    summaryInput.value = `New message from ${fullName}.`
+    const requestType = isSelfTapeInquiry ? 'Self-tape inquiry' : 'New message'
+    formData.set('summary', `${requestType} from ${fullName}.`)
     errorMessage?.classList.add('hidden')
 
-    data.append('form-name', 'contact')
-    for (const [key, value] of new FormData(form).entries()) {
-      if (typeof value === 'string') {
-        data.append(key, value)
-      }
+    const data = new URLSearchParams()
+    for (const [key, value] of formData) {
+      if (typeof value === 'string') data.append(key, value)
     }
 
     fetch('/', {
@@ -189,7 +222,5 @@ import { saraPhone } from '../data/contact'
       })
   }
 
-  document
-    .getElementById('contact-form')
-    ?.addEventListener('submit', handleSubmit)
+  contactForm?.addEventListener('submit', handleSubmit)
 </script>
