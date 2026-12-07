@@ -1,0 +1,51 @@
+---
+import { getClassPath } from '../helpers/classSessionLinks'
+import { getUpcomingClassSessions } from '../data/classes'
+import { catalogClasses } from '../data/classes/catalog'
+import { ClassType } from '../data/classes/classes'
+
+const upcomingClassSlugs = new Set(
+  getUpcomingClassSessions().map((session) => session.classSlug)
+)
+---
+
+<section
+  id="class-catalog"
+  aria-labelledby="class-catalog-heading"
+  tabindex="-1"
+  class="mt-14 scroll-mt-28 border-t border-purple/15 pt-8 lg:scroll-mt-36"
+>
+  <h2 id="class-catalog-heading" class="mb-2 text-2xl md:text-3xl">
+    Browse class topics
+  </h2>
+  <p class="text-base text-gray-700">
+    Read about Sara’s classes and workshops, including offerings without
+    upcoming dates listed.
+  </p>
+  <ul role="list" class="mt-5 grid gap-3 sm:grid-cols-2">
+    {
+      catalogClasses.map(({ slug, title, description, type, duration }) => (
+        <li class="rounded-lg border border-purple/15 bg-white p-4">
+          <h3 class="mb-0 text-lg leading-tight">
+            <a
+              href={getClassPath(slug)}
+              class="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple"
+            >
+              {title}
+            </a>
+          </h3>
+          <p class="mt-2 text-sm text-gray-700">
+            {type === ClassType.Class ? 'Multiweek class' : 'One-day workshop'}{' '}
+            · {duration}
+          </p>
+          <p class="mt-2 text-sm leading-6 text-gray-700">{description}</p>
+          {!upcomingClassSlugs.has(slug) && (
+            <p class="mt-2 text-sm font-medium text-gray-700">
+              No upcoming dates listed.
+            </p>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</section>

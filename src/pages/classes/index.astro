@@ -3,6 +3,7 @@ export const prerender = false
 
 import PageLayout from '../../layouts/PageLayout.astro'
 import ClassList from '../../components/ClassList.astro'
+import ClassCatalog from '../../components/ClassCatalog.astro'
 import type { Metadata } from '../../utils/seo'
 import RegistrationForm from '../../components/RegistrationForm.astro'
 import PageIntro from '../../components/PageIntro.astro'
@@ -23,8 +24,9 @@ const meta: Metadata = {
     <PageIntro
       align="left"
       title="Classes"
-      description="Find your next acting class or workshop with Sara."
+      description="Adult acting classes and workshops in Fort Lauderdale."
     />
     <ClassList />
+    <ClassCatalog />
   </div>
 </PageLayout>
