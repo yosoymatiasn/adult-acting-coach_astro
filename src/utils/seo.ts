@@ -5,10 +5,7 @@ export interface Metadata {
   /** Short description for meta tags and link previews */
   description: string
 
-  /** Canonical URL of the page */
-  url?: string
-
-  /** Open Graph image URL (absolute path recommended) */
+  /** Open Graph image URL or absolute site path */
   image?: string
 
   /** Alt text for the OG image (optional, rarely used) */
@@ -19,8 +16,7 @@ export const defaultMeta: Metadata = {
   title: 'Sara Rogers Acting',
   description:
     'Adult acting, improv, and public speaking coaching with Sara Rogers in South Florida.',
-  url: 'https://adultactingcoach.com',
-  image: 'https://adultactingcoach.com/assets/opengraph-image.jpeg',
+  image: '/assets/opengraph-image.jpeg',
   imageAlt: 'Sara Rogers Acting',
 }
 

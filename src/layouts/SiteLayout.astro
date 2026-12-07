@@ -21,7 +21,9 @@ const meta: Metadata = {
   ...pageMeta,
 }
 
-const { title, description, url, image, imageAlt } = meta
+const { title, description, image, imageAlt } = meta
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href
+const socialImageUrl = image ? new URL(image, Astro.site).href : undefined
 ---
 
 <!doctype html>
@@ -34,7 +36,7 @@ const { title, description, url, image, imageAlt } = meta
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#6B21A8" />
     <link rel="icon" href="/favicon.ico" />
-    <link rel="canonical" href={url} />
+    <link rel="canonical" href={canonicalUrl} />
 
     <!-- Title & Description -->
     <title>{meta.title}</title>
@@ -42,13 +44,13 @@ const { title, description, url, image, imageAlt } = meta
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={url} />
-    <meta property="og:image" content={image} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={socialImageUrl} />
     {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image" content={socialImageUrl} />
     {imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
 
     <!-- Google tag (gtag.js) -->

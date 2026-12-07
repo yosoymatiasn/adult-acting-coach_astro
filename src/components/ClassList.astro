@@ -14,16 +14,16 @@ const selectedType =
     ? requestedType
     : null
 const formats = [
-  { type: null, label: 'All sessions', href: '/classes' },
+  { type: null, label: 'All sessions', href: '/classes/' },
   {
     type: ClassType.Class,
     label: 'Multiweek classes',
-    href: '/classes?type=class',
+    href: '/classes/?type=class',
   },
   {
     type: ClassType.Workshop,
     label: 'One-day workshops',
-    href: '/classes?type=workshop',
+    href: '/classes/?type=workshop',
   },
 ]
 
@@ -101,14 +101,14 @@ for (const session of visibleSessions) {
         </p>
         {selectedType ? (
           <a
-            href="/classes"
+            href="/classes/"
             class="mt-2 inline-block font-semibold text-purple underline"
           >
             View all sessions
           </a>
         ) : (
           <a
-            href="/contact"
+            href="/contact/"
             class="mt-2 inline-block font-semibold text-purple underline"
           >
             Contact Sara
