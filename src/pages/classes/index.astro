@@ -19,13 +19,12 @@ const meta: Metadata = {
 
 <PageLayout meta={meta}>
   <RegistrationForm />
-  <PageIntro
-    title="Classes"
-    description="Explore upcoming classes and workshops with Sara. Choose the session that fits your goals, then register directly from the listing."
-  />
-  <div
-    class="mt-12 grid items-start gap-y-4 md:auto-rows-fr md:grid-cols-2 md:gap-x-4 md:gap-y-3 lg:gap-x-6 lg:gap-y-6"
-  >
+  <div class="mx-auto max-w-5xl">
+    <PageIntro
+      align="left"
+      title="Classes"
+      description="Find your next acting class or workshop with Sara."
+    />
     <ClassList />
   </div>
 </PageLayout>

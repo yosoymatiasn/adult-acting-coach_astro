@@ -1,20 +1,23 @@
 ---
 import type { TClassListing } from '../data/classes'
-import Image from 'astro/components/Image.astro'
+import { ClassType } from '../data/classes/classes'
+import { getClassSessionHref } from '../helpers/classSessionLinks'
 import {
   formatDate,
-  formatLongWeekday,
   formatTimeRange,
+  parseSessionDate,
 } from '../helpers/listingHelpers'
 
 const { classData } = Astro.props as { classData: TClassListing }
 
 const { date } = formatDate(classData.date)
-const weekday = formatLongWeekday(classData.date)
-const timeRange = formatTimeRange(classData.date, classData.endDate)
+const time = formatTimeRange(classData.date, classData.endDate)
+const isWorkshop = classData.type === ClassType.Workshop
+const detailsHref = getClassSessionHref(classData.slug, classData.date)
+const sessionLabel = `${classData.title}, ${date}, ${time} Eastern time`
 ---
 
-<div
+<li
   data-class-card
   data-class-title={classData.title}
   data-class-slug={classData.slug}
@@ -27,140 +30,95 @@ const timeRange = formatTimeRange(classData.date, classData.endDate)
   data-class-early-price={classData.earlyPrice}
   data-class-door-price={classData.doorPrice}
   data-class-early-bird-days={classData.earlyBirdDays}
-  class="w-full overflow-hidden rounded-lg border border-purple/10 bg-white shadow-sm shadow-purple/10 transition-shadow md:h-full md:hover:shadow-md"
+  class="rounded-lg border border-purple/15 bg-white p-3.5 shadow-sm shadow-purple/5 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6 sm:p-5"
 >
-  <a
-    href={`/classes/${classData.slug}`}
-    rel="noopener noreferrer"
-    class="class-link relative"
-  >
-    <div
-      class="group relative aspect-[2/1] overflow-hidden md:h-60 md:aspect-auto"
-    >
-      <div
-        data-class-image-overlay
-        class="pointer-events-none absolute inset-0 z-10 bg-black/10 transition-colors md:bg-black/30 md:group-hover:bg-black/0"
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-sm">
+      <time
+        datetime={parseSessionDate(classData.date).toISOString()}
+        class="font-semibold text-gray-900">{date}</time
       >
-      </div>
-      <Image
-        data-class-image
-        src={classData.imageUrl}
-        alt={classData.title}
-        width={800}
-        height={400}
-        class="h-full w-full scale-100 object-cover object-top transition-transform md:scale-105 md:group-hover:scale-100"
-      />
+      <span class="text-gray-700">{time}</span>
     </div>
-  </a>
 
-  <div class="flex h-full flex-col p-4 md:px-6 md:py-4">
-    <a
-      href={`/classes/${classData.slug}`}
-      class="class-link"
-      data-class-title-link
-    >
-      <h2 class="text-3xl inline-block mb-1">{classData.title}</h2>
-    </a>
-    <div class="mt-2 text-sm font-medium text-gray-600 space-y-1">
-      {
-        classData.type === 'class' ? (
-          <>
-            <p>
-              <span class="font-semibold text-gray-800">{weekday}s</span>
-              <span class="mx-2 text-gray-400">•</span>
-              <span class="font-semibold text-gray-800">{timeRange}</span>
-            </p>
-          </>
-        ) : (
-          <p>
-            <span class="font-semibold text-gray-800">{weekday}</span>
-            <span class="mx-2 text-gray-400">•</span>
-            <span class="font-semibold text-gray-800">{timeRange}</span>
-          </p>
-        )
-      }
-      {
-        classData.type === 'class' ? (
-          <p>Starts {date.replace(/^[A-Za-z]{3},\s/, '')} </p>
-        ) : (
-          <p>{date.replace(/^[A-Za-z]{3},\s/, '')}</p>
-        )
-      }
+    <h3 class="mb-0 mt-1.5 text-lg font-bold leading-tight md:text-xl">
+      <a
+        href={detailsHref}
+        aria-label={sessionLabel}
+        class="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple"
+      >
+        {classData.title}
+      </a>
+    </h3>
+
+    <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+      <span
+        class:list={[
+          'rounded px-2 py-0.5 font-semibold text-purple',
+          isWorkshop ? 'bg-purple/5' : 'bg-purple/10',
+        ]}
+      >
+        {isWorkshop ? 'One-day workshop' : 'Multiweek class'}
+      </span>
+      <span class="text-gray-700">{classData.duration}</span>
     </div>
-    <p class="mt-3 text-base line-clamp-3 text-gray-700">
+
+    <p class="mt-2 line-clamp-2 text-sm leading-5 text-gray-700">
       {classData.description}
     </p>
-
-    <div
-      class="mt-5 flex flex-wrap items-center gap-2 border-t border-gray-200 pt-4"
-    >
-      <div class="mr-auto">
-        <p class="text-2xl font-semibold text-gray-900">${classData.price}</p>
-      </div>
-      <button
-        type="button"
-        data-register-button
-        data-class-early-price={classData.earlyPrice}
-        data-class-door-price={classData.doorPrice}
-        data-class-early-bird-days={classData.earlyBirdDays}
-        class="inline-block cursor-pointer rounded-md bg-purple px-12 py-3 text-center font-semibold text-white shadow-md transition-colors duration-200 hover:bg-purple-light"
-      >
-        Register
-      </button>
-
-      <a
-        href={`/classes/${classData.slug}`}
-        rel="noopener noreferrer"
-        class="inline-block text-sm border border-purple text-purple hover:underline rounded-md py-2 px-6 text-center transition-all duration-200"
-      >
-        More details
-      </a>
-    </div>
   </div>
-</div>
+
+  <div
+    class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-gray-100 pt-2 sm:mt-0 sm:gap-x-4 sm:border-0 sm:pt-0"
+  >
+    <p class="mr-auto flex flex-col text-sm leading-tight sm:mr-1">
+      <span class="text-lg font-bold text-gray-900">${classData.price}</span>
+      <span class="text-xs text-gray-600">Standard</span>
+    </p>
+
+    <a
+      href={detailsHref}
+      aria-label={`More details for ${sessionLabel}`}
+      class="inline-flex min-h-11 items-center rounded-md px-1 text-sm font-semibold text-purple underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple"
+    >
+      More details
+    </a>
+
+    <button
+      type="button"
+      data-register-button
+      aria-label={`Register for ${sessionLabel}`}
+      class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-purple px-3 text-sm font-semibold text-white transition-colors hover:bg-purple-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple sm:px-4"
+    >
+      Register
+    </button>
+  </div>
+</li>
 
 <script>
-  const cards = document.querySelectorAll('[data-class-card]')
-
-  cards.forEach((card) => {
-    const image = card.querySelector('[data-class-image]')
-    const imageOverlay = card.querySelector('[data-class-image-overlay]')
-    const titleLink = card.querySelector('[data-class-title-link]')
-    const registerButton = card.querySelector('[data-register-button]')
-
-    const setTitleHover = (isActive: boolean) => {
-      image?.classList.toggle('md:scale-105', !isActive)
-      imageOverlay?.classList.toggle('md:bg-black/30', !isActive)
-      imageOverlay?.classList.toggle('md:bg-black/0', isActive)
-    }
-
-    titleLink?.addEventListener('mouseenter', () => setTitleHover(true))
-    titleLink?.addEventListener('mouseleave', () => setTitleHover(false))
-    titleLink?.addEventListener('focus', () => setTitleHover(true))
-    titleLink?.addEventListener('blur', () => setTitleHover(false))
-
-    registerButton?.addEventListener('click', () => {
-      window.dispatchEvent(
-        new CustomEvent('open-class-modal', {
-          detail: {
-            title: card.getAttribute('data-class-title'),
-            slug: card.getAttribute('data-class-slug'),
-            type: card.getAttribute('data-class-type'),
-            dayOfWeek: card.getAttribute('data-class-day-of-week'),
-            date: card.getAttribute('data-class-date'),
-            endDate: card.getAttribute('data-class-end-date'),
-            url: card.getAttribute('data-class-url'),
-            price: Number(card.getAttribute('data-class-price')),
-            earlyPrice:
-              Number(card.getAttribute('data-class-early-price')) || undefined,
-            doorPrice:
-              Number(card.getAttribute('data-class-door-price')) || undefined,
-            earlyBirdDays:
-              Number(card.getAttribute('data-class-early-bird-days')) ||
-              undefined,
-          },
-        })
-      )
+  document
+    .querySelectorAll<HTMLElement>('[data-class-card]')
+    .forEach((card) => {
+      const button = card.querySelector('[data-register-button]')
+      button?.addEventListener('click', () => {
+        const { dataset } = card
+        window.dispatchEvent(
+          new CustomEvent('open-class-modal', {
+            detail: {
+              title: dataset.classTitle,
+              slug: dataset.classSlug,
+              type: dataset.classType,
+              dayOfWeek: dataset.classDayOfWeek,
+              date: dataset.classDate,
+              endDate: dataset.classEndDate,
+              url: dataset.classUrl,
+              price: Number(dataset.classPrice),
+              earlyPrice: Number(dataset.classEarlyPrice) || undefined,
+              doorPrice: Number(dataset.classDoorPrice) || undefined,
+              earlyBirdDays: Number(dataset.classEarlyBirdDays) || undefined,
+            },
+          })
+        )
+      })
     })
-  })
 </script>

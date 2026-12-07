@@ -8,6 +8,8 @@ import { getUpcomingClassSessions } from '../../data/classes'
 import PageLayout from '../../layouts/PageLayout.astro'
 import Image from 'astro/components/Image.astro'
 import { createMetaDescription, type Metadata } from '../../utils/seo'
+import { getClassSessionId } from '../../helpers/classSessionLinks'
+
 const classData = classes.find((entry) => entry.slug === Astro.params.slug)
 
 if (!classData) return Astro.rewrite('/404')
@@ -17,6 +19,10 @@ Astro.response.headers.set('Cache-Control', 'no-store')
 const now = Date.now()
 const sessions = getUpcomingClassSessions(now).filter(
   (session) => session.classSlug === classData.slug
+)
+const requestedSessionId = Astro.url.searchParams.get('session')
+const selectedSession = sessions.find(
+  (session) => getClassSessionId(session.date) === requestedSessionId
 )
 const imageUrl = sessions[0]?.imageUrl ?? classData.imageUrl
 const attendance =
@@ -46,6 +52,26 @@ const meta: Metadata = {
         </p>
         <h1 class="mt-2">{classData.title}</h1>
 
+        {
+          requestedSessionId !== null && !selectedSession && (
+            <p class="my-5 rounded-lg border border-purple/15 bg-white p-4 text-sm font-medium text-gray-700">
+              The linked session is unavailable.
+              {sessions.length > 0 && (
+                <>
+                  {' '}
+                  <a
+                    href="#upcoming-sessions"
+                    class="font-semibold text-purple underline"
+                  >
+                    See upcoming sessions
+                  </a>
+                  .
+                </>
+              )}
+            </p>
+          )
+        }
+
         <p class="mt-8 text-xl leading-9 text-gray-700">
           {classData.description}
         </p>
@@ -63,7 +89,13 @@ const meta: Metadata = {
           class="w-full rounded-lg object-cover shadow-lg"
         />
 
-        <SessionsAside classData={classData} sessions={sessions} now={now} />
+        <SessionsAside
+          classData={classData}
+          sessions={sessions}
+          now={now}
+          selectedSessionId={selectedSession &&
+            getClassSessionId(selectedSession.date)}
+        />
       </aside>
 
       <section class="order-3 lg:col-start-1">

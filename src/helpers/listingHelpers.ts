@@ -82,6 +82,13 @@ export const formatDate = (dateString: string) => {
   }
 }
 
+export const formatSessionMonth = (dateString: string) =>
+  parseSessionDate(dateString).toLocaleDateString('en-US', {
+    ...dateTimeFormatterOptions,
+    month: 'long',
+    year: 'numeric',
+  })
+
 export const formatLongWeekday = (dateString: string) => {
   return parseSessionDate(dateString).toLocaleDateString('en-US', {
     ...dateTimeFormatterOptions,
