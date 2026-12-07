@@ -103,13 +103,18 @@ import { saraPhone } from '../data/contact'
             <div class="mt-3 flex flex-col gap-1 text-sm text-gray-700">
               <p id="summary-date" class="font-medium"></p>
 
-              <p>
-                Standard price: <span
-                  id="summary-price"
-                  class="font-semibold text-gray-900"></span>
+              <p id="summary-price" class="mt-1 font-semibold text-gray-900">
               </p>
-              <p id="summary-price-note" class="text-xs text-gray-600"></p>
+              <p id="summary-price-note" class="text-sm text-gray-700"></p>
+              <p id="summary-door-price" class="text-sm text-gray-700"></p>
             </div>
+            <p
+              id="registration-note"
+              class="mt-3 border-t border-gray-200 pt-3 text-sm text-gray-700"
+            >
+              Submit your details first, then pay using the instructions
+              provided. Sara confirms your spot once she receives payment.
+            </p>
           </div>
 
           <div id="student-fields" class="mt-6 space-y-4">
@@ -242,14 +247,6 @@ import { saraPhone } from '../data/contact'
           </fieldset>
 
           <p
-            id="registration-note"
-            class="mt-6 text-xs text-gray-600 text-center"
-          >
-            Payment instructions will appear after you submit your registration.
-            Your spot is confirmed once payment has been received.
-          </p>
-
-          <p
             id="registration-status"
             role="status"
             tabindex="-1"
@@ -361,7 +358,7 @@ import { saraPhone } from '../data/contact'
             type="button"
             class="cursor-pointer rounded-md bg-purple px-5 py-2 font-semibold text-white transition-colors duration-200 hover:bg-purple-light"
           >
-            Continue to payment
+            Choose payment method
           </button>
 
           <button
@@ -480,6 +477,9 @@ import { saraPhone } from '../data/contact'
   const summaryPriceNote = document.getElementById(
     'summary-price-note'
   ) as HTMLElement
+  const summaryDoorPrice = document.getElementById(
+    'summary-door-price'
+  ) as HTMLElement
   const paymentMethodInputs = Array.from(
     form.querySelectorAll<HTMLInputElement>('input[data-payment-method]')
   )
@@ -519,16 +519,41 @@ import { saraPhone } from '../data/contact'
     return false
   }
 
+  const updateSummaryPricing = (classData: TClassListing) => {
+    const pricing = getRegistrationPricing(classData)
+    const rate = pricing.isEarly
+      ? 'early advance price'
+      : 'standard advance price'
+    summaryPrice.textContent = `$${pricing.advanceAmount} ${rate}`
+    summaryPriceNote.textContent = pricing.isEarly
+      ? `Sara must receive payment by the end of ${pricing.earlyDeadline} (Eastern time). After that, the advance price is $${classData.price}.`
+      : ''
+    summaryPriceNote.classList.toggle('hidden', !pricing.isEarly)
+    summaryDoorPrice.textContent =
+      pricing.doorPrice !== undefined
+        ? `$${pricing.doorPrice} at the door, if space is available.`
+        : ''
+    summaryDoorPrice.classList.toggle('hidden', pricing.doorPrice === undefined)
+  }
+
   const watchRegistrationWindow = (classData: TClassListing) => {
-    const remaining = parseSessionDate(classData.date).getTime() - Date.now()
+    const now = Date.now()
+    const pricing = getRegistrationPricing(classData, now)
+    const start = parseSessionDate(classData.date).getTime()
+    const nextChange =
+      pricing.isEarly && pricing.earlyEndsAt !== undefined
+        ? Math.min(start, pricing.earlyEndsAt)
+        : start
     expiryTimer = window.setTimeout(
       () => {
         if (!modal.open || !activeRegistration || activeRegistration.submitting)
           return
-        if (checkRegistrationWindow(classData))
+        if (checkRegistrationWindow(classData)) {
+          updateSummaryPricing(classData)
           watchRegistrationWindow(classData)
+        }
       },
-      Math.min(remaining, 2_147_483_647)
+      Math.min(nextChange - now, 2_147_483_647)
     )
   }
 
@@ -590,7 +615,6 @@ import { saraPhone } from '../data/contact'
     studentFields.classList.remove('hidden')
     paymentSection.classList.add('hidden')
     paymentSectionHeading.classList.add('hidden')
-    registrationNote.classList.add('hidden')
     continueRegistrationBtn.classList.remove('hidden')
     backToStudentFieldsBtn.classList.add('hidden')
     submitRegistrationBtn.classList.add('hidden')
@@ -618,7 +642,6 @@ import { saraPhone } from '../data/contact'
     studentFields.classList.add('hidden')
     paymentSection.classList.remove('hidden')
     paymentSectionHeading.classList.remove('hidden')
-    registrationNote.classList.remove('hidden')
     continueRegistrationBtn.classList.add('hidden')
     backToStudentFieldsBtn.classList.remove('hidden')
     submitRegistrationBtn.classList.remove('hidden')
@@ -657,6 +680,7 @@ import { saraPhone } from '../data/contact'
       checkRegistrationWindow(activeRegistration.classData) &&
       form.reportValidity()
     ) {
+      updateSummaryPricing(activeRegistration.classData)
       showPaymentStep()
     }
   })
@@ -675,18 +699,7 @@ import { saraPhone } from '../data/contact'
 
     summaryTitle.textContent = classData.title
     summaryDate.textContent = session.sessionText
-    summaryPrice.textContent = `$${classData.price}`
-    const pricing = getRegistrationPricing(classData)
-    const earlyNote = pricing.earlyDeadline
-      ? `Early reservation: $${classData.earlyPrice} if payment is received by ${pricing.earlyDeadline} (Eastern time).`
-      : ''
-    const doorNote =
-      pricing.doorPrice !== undefined
-        ? `$${pricing.doorPrice} at the door, if space is available.`
-        : ''
-    summaryPriceNote.textContent = [earlyNote, doorNote]
-      .filter(Boolean)
-      .join(' ')
+    updateSummaryPricing(classData)
 
     form.reset()
     setPaymentMethod('Zelle')
@@ -695,6 +708,7 @@ import { saraPhone } from '../data/contact'
     sessionDetailsInput.value = session.sessionText
 
     classSummary.classList.remove('hidden')
+    registrationNote.classList.remove('hidden')
     modal.setAttribute('aria-labelledby', 'modal-title')
     status.classList.add('hidden')
     status.textContent = ''
@@ -828,7 +842,7 @@ import { saraPhone } from '../data/contact'
       if (pricing.earlyDeadline) {
         paymentNotes.push(
           pricing.isEarly
-            ? `Sara must receive payment by ${pricing.earlyDeadline} (Eastern time) for this early rate. After that date, advance payment is $${classData.price}.`
+            ? `Sara must receive payment by the end of ${pricing.earlyDeadline} (Eastern time) for this early rate. After that date, advance payment is $${classData.price}.`
             : `Early pricing ended ${pricing.earlyDeadline} (Eastern time). The standard advance price applies.`
         )
       }
@@ -849,7 +863,6 @@ import { saraPhone } from '../data/contact'
       modal.setAttribute('aria-labelledby', 'registration-received')
       studentFields.classList.add('hidden')
       paymentSection.classList.add('hidden')
-      registrationNote.classList.add('hidden')
       registrationProgress.classList.add('hidden')
       modalFooter.classList.add('hidden')
       successPanel.classList.remove('hidden')
@@ -871,6 +884,7 @@ import { saraPhone } from '../data/contact'
         input.disabled = false
       })
       stopExpiryTimer()
+      updateSummaryPricing(classData)
       watchRegistrationWindow(classData)
       console.error(error)
     }

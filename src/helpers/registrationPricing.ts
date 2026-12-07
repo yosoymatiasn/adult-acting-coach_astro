@@ -18,11 +18,6 @@ const formatDeadline = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',
 })
 
-const toCalendarDay = (date: Date) => {
-  const { year, month, day } = getDatePartsInEventTimeZone(date)
-  return Date.UTC(year, month - 1, day)
-}
-
 export const getRegistrationPricing = (
   session: RegistrationPrices,
   now = Date.now()
@@ -33,6 +28,7 @@ export const getRegistrationPricing = (
       advanceAmount: price,
       isEarly: false,
       earlyDeadline: undefined,
+      earlyEndsAt: undefined,
       doorPrice,
     }
   }
@@ -40,13 +36,20 @@ export const getRegistrationPricing = (
   const { year, month, day } = getDatePartsInEventTimeZone(
     parseSessionDate(date)
   )
-  const deadline = Date.UTC(year, month - 1, day - (earlyBirdDays ?? 14))
-  const isEarly = toCalendarDay(new Date(now)) <= deadline
+  const deadlineDay = day - (earlyBirdDays ?? 14)
+  const deadline = Date.UTC(year, month - 1, deadlineDay)
+  // The full deadline day is eligible, through the next Eastern midnight.
+  const nextDay = new Date(Date.UTC(year, month - 1, deadlineDay + 1))
+    .toISOString()
+    .slice(0, 10)
+  const earlyEndsAt = parseSessionDate(`${nextDay}T00:00:00`).getTime()
+  const isEarly = now < earlyEndsAt
 
   return {
     advanceAmount: isEarly ? earlyPrice : price,
     isEarly,
     earlyDeadline: formatDeadline.format(deadline),
+    earlyEndsAt,
     doorPrice,
   }
 }

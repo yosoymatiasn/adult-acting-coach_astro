@@ -34,6 +34,7 @@ test('the deadline includes the full Eastern day across DST and retains door pri
   assert.deepEqual(getRegistrationPricing(firstClass, deadline - 1), {
     advanceAmount: 90,
     earlyDeadline: 'January 23, 2027',
+    earlyEndsAt: deadline,
     isEarly: true,
     doorPrice: 110,
   })
@@ -167,7 +168,8 @@ const harness = (initialTime = '2027-01-23T21:00:00-05:00') => {
     formatDate,
     formatLongWeekday,
     formatTimeRange,
-    getRegistrationPricing: (session) => getRegistrationPricing(session, now),
+    getRegistrationPricing: (session, instant = now) =>
+      getRegistrationPricing(session, instant),
     isUpcomingSession: (date) => isUpcomingSession(date, now),
     parseSessionDate,
     paypalUrl: 'https://example.test/pay',
@@ -297,4 +299,27 @@ test('each payment method shows the exact applicable amount and separate door pr
       method !== 1
     )
   }
+})
+
+test('the open modal shows the applicable advance price through the Eastern deadline', () => {
+  const app = harness('2027-01-23T23:59:59.999-05:00')
+  app.open(firstClass)
+  assert.equal(app.get('summary-price').textContent, '$90 early advance price')
+  assert.match(
+    app.get('summary-price-note').textContent,
+    /end of January 23, 2027 \(Eastern time\)/
+  )
+  assert.match(
+    app.get('summary-door-price').textContent,
+    /\$110 at the door, if space is available/
+  )
+
+  app.now('2027-01-24T00:00:00-05:00')
+  app.fireTimers()
+  assert.equal(
+    app.get('summary-price').textContent,
+    '$100 standard advance price'
+  )
+  assert.ok(app.get('summary-price-note').classes.has('hidden'))
+  assert.match(app.get('summary-door-price').textContent, /\$110 at the door/)
 })
