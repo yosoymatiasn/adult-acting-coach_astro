@@ -27,7 +27,7 @@ const meta: Metadata = {
 >
   <section class="bg-white">
     <div
-      class="relative h-56 w-full overflow-hidden bg-purple sm:h-64 md:h-[500px] min-[114rem]:h-[600px]"
+      class="relative h-56 w-full overflow-hidden bg-purple sm:h-64 md:h-[clamp(20rem,52svh,31.25rem)] min-[114rem]:h-[clamp(20rem,52svh,37.5rem)]"
     >
       <Picture
         src={groupImage}
@@ -71,20 +71,18 @@ const meta: Metadata = {
     </div>
 
     <div
-      class="mx-auto flex max-w-5xl flex-col items-center px-4 pb-12 pt-10 text-center md:pb-16 md:pt-12"
+      class="mx-auto flex max-w-5xl flex-col items-center px-4 pb-12 pt-6 text-center md:pb-16"
     >
+      <p class="text-sm font-semibold uppercase tracking-wide text-purple">
+        Fort Lauderdale, FL
+      </p>
       <h1
-        class="max-w-3xl text-4xl font-bold leading-tight text-gray-950 md:text-5xl"
+        class="mb-0 mt-2 max-w-3xl text-3xl font-bold leading-tight text-gray-950 min-[23.4375rem]:text-4xl md:text-5xl"
       >
         Adult acting, improv, and public speaking coaching.
       </h1>
-      <p class="mt-5 max-w-3xl text-lg leading-8 text-gray-700 md:text-2xl">
-        Sara Rogers shares many years of personal experience in the business
-        with students who want to study, take risks, and grow in a safe and
-        judgment-free environment.
-      </p>
       <div
-        class="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row"
+        class="mt-5 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row"
       >
         <a
           href="/classes"
@@ -99,6 +97,11 @@ const meta: Metadata = {
           Contact Sara
         </a>
       </div>
+      <p class="mt-6 max-w-3xl text-lg leading-8 text-gray-700 md:text-2xl">
+        Sara Rogers shares many years of personal experience in the business
+        with students who want to study, take risks, and grow in a safe and
+        judgment-free environment.
+      </p>
     </div>
   </section>
 
