@@ -1,7 +1,9 @@
 ---
-import { classListings } from '../data/classes'
+import { getClassListings } from '../data/classes'
 
 import ClassCard from './ClassCard.astro'
+
+const classListings = getClassListings()
 ---
 
 {classListings.map((c) => <ClassCard classData={c} />)}

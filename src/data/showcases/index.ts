@@ -1,19 +1,16 @@
-import { showcaseSessions, type TShowcaseSession } from './sessions'
-import { showcases, type TShowcase } from './showcases'
+import { showcaseSessions, type TShowcaseSession } from './sessions.ts'
+import { showcases, type TShowcase } from './showcases.ts'
 import {
   isUpcomingSession,
   joinSessionsWithItems,
-} from '../../helpers/listingHelpers'
+} from '../../helpers/listingHelpers.ts'
 
 export type TShowcaseListing = TShowcase & TShowcaseSession
 
-const upcomingShowcaseSessions = showcaseSessions.filter((session) =>
-  isUpcomingSession(session.date)
-)
-
-export const showcaseListings: TShowcaseListing[] = joinSessionsWithItems(
-  showcases,
-  upcomingShowcaseSessions,
-  'showcaseSlug',
-  'showcase'
-)
+export const getShowcaseListings = (now = Date.now()): TShowcaseListing[] =>
+  joinSessionsWithItems(
+    showcases,
+    showcaseSessions.filter((session) => isUpcomingSession(session.date, now)),
+    'showcaseSlug',
+    'showcase'
+  )

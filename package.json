@@ -11,7 +11,7 @@
     "check": "astro check",
     "format:check": "prettier --check \"src/**/*.{astro,ts,css}\" \"*.{json,mjs}\" README.md",
     "validate:content": "node --experimental-strip-types --experimental-transform-types scripts/validate-content.mjs",
-    "test": "npm run validate:content"
+    "test": "npm run validate:content && node --experimental-strip-types --experimental-transform-types --test scripts/test-*.mjs"
   },
   "dependencies": {
     "@astrojs/netlify": "^8.2.0",

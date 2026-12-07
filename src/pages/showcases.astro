@@ -6,6 +6,8 @@ import ShowList from '../components/ShowList.astro'
 import type { Metadata } from '../utils/seo'
 import PageIntro from '../components/PageIntro.astro'
 
+Astro.response.headers.set('Cache-Control', 'no-store')
+
 const meta: Metadata = {
   title: 'Showcases | Sara Rogers Acting',
   description:

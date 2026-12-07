@@ -1,20 +1,20 @@
 ---
 import type { TClass } from '../data/classes/classes'
-import { sessions as classSessions } from '../data/classes/sessions'
+import type { TSession } from '../data/classes/sessions'
 import {
   formatDate,
   formatLongWeekday,
   formatTimeRange,
-  isUpcomingSession,
   parseSessionDate,
 } from '../helpers/listingHelpers'
 
-const { classData } = Astro.props as { classData: TClass }
+interface Props {
+  classData: TClass
+  sessions: TSession[]
+  now: number
+}
 
-const sessions = classSessions.filter(
-  (session) =>
-    session.classSlug === classData.slug && isUpcomingSession(session.date)
-)
+const { classData, sessions, now } = Astro.props
 const pricingGroups = Array.from(
   new Map(
     sessions.map((session) => [
@@ -33,7 +33,7 @@ const sharedEarlyWindow = earlyWindows.size === 1 ? [...earlyWindows][0] : null
 
 const getSessionBadge = (date: string) => {
   const daysUntil = Math.ceil(
-    (parseSessionDate(date).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+    (parseSessionDate(date).getTime() - now) / (1000 * 60 * 60 * 24)
   )
 
   if (daysUntil <= 7) return 'This week'

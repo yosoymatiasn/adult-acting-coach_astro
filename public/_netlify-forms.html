@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Form definitions</title>
+  </head>
+  <body>
+    <!-- Netlify detects the registration form here because the class pages render on demand. -->
+    <form
+      name="registration"
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      hidden
+    >
+      <input type="hidden" name="form-name" value="registration" />
+      <input name="bot-field" type="text" />
+      <input name="summary" type="hidden" />
+      <input name="classTitle" type="hidden" />
+      <input name="classSession" type="hidden" />
+      <input name="paymentNote" type="hidden" />
+      <input name="studentName" type="text" />
+      <input name="studentEmail" type="email" />
+      <input name="studentPhone" type="tel" />
+      <input name="paymentMethod" type="radio" />
+    </form>
+  </body>
+</html>

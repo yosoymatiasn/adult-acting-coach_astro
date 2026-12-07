@@ -1,4 +1,5 @@
 ---
+import { saraPhone } from '../data/contact'
 import PageLayout from '../layouts/PageLayout.astro'
 import type { Metadata } from '../utils/seo'
 import Image from 'astro/components/Image.astro'
@@ -66,10 +67,10 @@ const sessionSteps = [
         <p class="mt-4 text-lg leading-7 text-gray-700">
           For faster service, call Sara at{' '}
           <a
-            href="tel:+17862477761"
+            href={saraPhone.href}
             class="inline-flex min-h-11 items-center font-semibold text-purple underline underline-offset-4 hover:text-purple-light"
           >
-            786-247-7761
+            {saraPhone.display}
           </a>.
         </p>
       </div>
@@ -204,10 +205,10 @@ const sessionSteps = [
       <p class="mt-4 text-lg leading-7 text-gray-700">
         For faster service, call Sara at{' '}
         <a
-          href="tel:+17862477761"
+          href={saraPhone.href}
           class="inline-flex min-h-11 items-center font-semibold text-purple underline underline-offset-4 hover:text-purple-light"
         >
-          786-247-7761
+          {saraPhone.display}
         </a>.
       </p>
     </section>

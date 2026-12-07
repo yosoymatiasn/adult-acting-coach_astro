@@ -1,6 +1,8 @@
 ---
-import { showcaseListings } from '../data/showcases'
+import { getShowcaseListings } from '../data/showcases'
 import ShowCard from './ShowCard.astro'
+
+const showcaseListings = getShowcaseListings()
 ---
 
 {

@@ -1,33 +1,24 @@
 ---
+export const prerender = false
+
 import RegistrationForm from '../../components/RegistrationForm.astro'
 import SessionsAside from '../../components/SessionsAside.astro'
 import { classes } from '../../data/classes/classes'
-import { sessions as classSessions } from '../../data/classes/sessions'
+import { getUpcomingClassSessions } from '../../data/classes'
 import PageLayout from '../../layouts/PageLayout.astro'
 import Image from 'astro/components/Image.astro'
 import { createMetaDescription, type Metadata } from '../../utils/seo'
-import { isUpcomingSession } from '../../helpers/listingHelpers'
+const classData = classes.find((entry) => entry.slug === Astro.params.slug)
 
-export async function getStaticPaths() {
-  return classes.map((classData) => ({
-    params: {
-      slug: classData.slug,
-    },
+if (!classData) return Astro.rewrite('/404')
 
-    props: {
-      classData,
-      sessions: classSessions.filter(
-        (session) => session.classSlug === classData.slug
-      ),
-    },
-  }))
-}
+Astro.response.headers.set('Cache-Control', 'no-store')
 
-const { classData, sessions } = Astro.props
-const nextSession = sessions
-  .filter((session) => isUpcomingSession(session.date))
-  .sort((a, b) => a.date.localeCompare(b.date))[0]
-const imageUrl = nextSession?.imageUrl ?? classData.imageUrl
+const now = Date.now()
+const sessions = getUpcomingClassSessions(now).filter(
+  (session) => session.classSlug === classData.slug
+)
+const imageUrl = sessions[0]?.imageUrl ?? classData.imageUrl
 const attendance =
   classData.details.attendance ??
   (classData.slug === 'improv-for-the-55-crowd'
@@ -72,7 +63,7 @@ const meta: Metadata = {
           class="w-full rounded-lg object-cover shadow-lg"
         />
 
-        <SessionsAside classData={classData} />
+        <SessionsAside classData={classData} sessions={sessions} now={now} />
       </aside>
 
       <section class="order-3 lg:col-start-1">

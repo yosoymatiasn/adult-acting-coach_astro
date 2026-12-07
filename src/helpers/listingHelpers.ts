@@ -21,7 +21,7 @@ const zonedDateTimeFormatter = new Intl.DateTimeFormat('en-US', {
   hourCycle: 'h23',
 })
 
-const getDatePartsInEventTimeZone = (date: Date) => {
+export const getDatePartsInEventTimeZone = (date: Date) => {
   const parts = zonedDateTimeFormatter.formatToParts(date)
 
   return Object.fromEntries(
@@ -97,13 +97,13 @@ export const formatTimeRange = (startDate: string, endDate?: string) => {
   return `${startTime.replace(':00', '')}–${endTime.replace(':00', '')}`
 }
 
-export const isUpcomingSession = (dateString: string) => {
+export const isUpcomingSession = (dateString: string, now = Date.now()) => {
   const sessionDate = parseSessionDate(dateString)
   if (Number.isNaN(sessionDate.getTime())) {
     throw new Error(`Invalid session date: ${dateString}`)
   }
 
-  return sessionDate >= new Date()
+  return sessionDate.getTime() > now
 }
 
 export const assertUniqueSlugs = <T extends { slug: string }>(

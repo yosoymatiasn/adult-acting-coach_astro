@@ -1,3 +1,7 @@
+---
+import { saraPhone } from '../data/contact'
+---
+
 <dialog
   id="classRegistrationModal"
   aria-labelledby="modal-title"
@@ -248,8 +252,9 @@
           <p
             id="registration-status"
             role="status"
+            tabindex="-1"
             aria-live="polite"
-            class="mt-4 hidden text-sm text-center"
+            class="mt-4 hidden text-sm text-center text-red-700"
           >
           </p>
 
@@ -259,7 +264,11 @@
             aria-live="polite"
             class="mt-6 hidden rounded-lg border border-purple/20 bg-purple/5 p-4 text-sm text-gray-700"
           >
-            <h3 class="text-lg font-semibold text-gray-900">
+            <h3
+              id="registration-received"
+              tabindex="-1"
+              class="text-lg font-semibold text-gray-900"
+            >
               Registration received
             </h3>
 
@@ -280,6 +289,7 @@
                 <li>
                   <span class="font-semibold text-gray-900">2.</span>
                   <span id="success-payment-instructions"></span>
+                  <span id="success-price-note" class="mt-1 block"></span>
                   <span
                     id="success-payment-memo"
                     class="mt-1 block font-semibold text-gray-900"></span>
@@ -292,12 +302,22 @@
                   >
                     Open PayPal payment →
                   </a>
+                  <a
+                    id="success-call-link"
+                    href={saraPhone.href}
+                    class="mt-2 hidden font-semibold text-purple hover:underline"
+                  >
+                    Call Sara at {saraPhone.display}
+                  </a>
                 </li>
                 <li>
                   <span class="font-semibold text-gray-900">3.</span>
-                  You'll receive a confirmation email once payment has been received.
-                  If you don't receive confirmation within 24 hours, please contact
-                  us.
+                  You'll receive a confirmation email once Sara receives your payment.
+                  If you don't receive it within 24 hours, <a
+                    href={saraPhone.href}
+                    class="font-semibold text-purple underline"
+                    >call Sara at {saraPhone.display}</a
+                  >.
                 </li>
               </ol>
             </div>
@@ -363,7 +383,10 @@
     formatDate,
     formatLongWeekday,
     formatTimeRange,
+    isUpcomingSession,
+    parseSessionDate,
   } from '../helpers/listingHelpers'
+  import { getRegistrationPricing } from '../helpers/registrationPricing'
 
   const modal = document.getElementById(
     'classRegistrationModal'
@@ -419,6 +442,15 @@
     '[data-step-number="payment"]'
   ) as HTMLElement
   const successPanel = document.getElementById('success-panel') as HTMLElement
+  const successHeading = document.getElementById(
+    'registration-received'
+  ) as HTMLElement
+  const successPriceNote = document.getElementById(
+    'success-price-note'
+  ) as HTMLElement
+  const successCallLink = document.getElementById(
+    'success-call-link'
+  ) as HTMLAnchorElement
   const successClass = document.getElementById('success-class') as HTMLElement
   const successSession = document.getElementById(
     'success-session'
@@ -436,17 +468,11 @@
     'success-paypal-link'
   ) as HTMLAnchorElement
 
-  const registrationSummaryInput = document.getElementById(
-    'form-registration-summary'
-  ) as HTMLInputElement
   const classTitleInput = document.getElementById(
     'form-class-title'
   ) as HTMLInputElement
   const sessionDetailsInput = document.getElementById(
     'form-session-details'
-  ) as HTMLInputElement
-  const paymentNoteInput = document.getElementById(
-    'form-payment-note'
   ) as HTMLInputElement
   const summaryTitle = document.getElementById('summary-title') as HTMLElement
   const summaryDate = document.getElementById('summary-date') as HTMLElement
@@ -461,16 +487,49 @@
     form.querySelectorAll<HTMLElement>('[data-payment-option]')
   )
 
-  let activeClassData: TClassListing | null = null
+  let activeRegistration: {
+    classData: TClassListing
+    submitting: boolean
+  } | null = null
+  let expiryTimer: number | undefined
   let hasSubmittedSuccessfully = false
   let modalOpener: HTMLElement | null = null
   let lockedScrollY = 0
   const submitButtonDefaultText = submitRegistrationBtn.textContent || ''
 
-  const getPriceNote = (classData: TClassListing) => {
-    if (!classData.earlyPrice || !classData.doorPrice) return ''
+  const stopExpiryTimer = () => window.clearTimeout(expiryTimer)
 
-    return `Early reservation: $${classData.earlyPrice} when paid ${classData.earlyBirdDays ?? 14}+ days ahead. $${classData.doorPrice} at the door.`
+  const showClosedMessage = () => {
+    studentFields.classList.add('hidden')
+    paymentSection.classList.add('hidden')
+    registrationNote.classList.add('hidden')
+    registrationProgress.classList.add('hidden')
+    modalFooter.classList.add('hidden')
+    status.textContent =
+      'Registration for this session has closed. Return to the classes page to find another date.'
+    status.classList.remove('hidden')
+    status.focus()
+  }
+
+  const checkRegistrationWindow = (classData: TClassListing) => {
+    if (isUpcomingSession(classData.date)) return true
+
+    stopExpiryTimer()
+    showClosedMessage()
+    return false
+  }
+
+  const watchRegistrationWindow = (classData: TClassListing) => {
+    const remaining = parseSessionDate(classData.date).getTime() - Date.now()
+    expiryTimer = window.setTimeout(
+      () => {
+        if (!modal.open || !activeRegistration || activeRegistration.submitting)
+          return
+        if (checkRegistrationWindow(classData))
+          watchRegistrationWindow(classData)
+      },
+      Math.min(remaining, 2_147_483_647)
+    )
   }
 
   const getSessionDisplay = (classData: TClassListing) => {
@@ -593,7 +652,13 @@
   })
 
   continueRegistrationBtn.addEventListener('click', () => {
-    if (form.reportValidity()) showPaymentStep()
+    if (
+      activeRegistration &&
+      checkRegistrationWindow(activeRegistration.classData) &&
+      form.reportValidity()
+    ) {
+      showPaymentStep()
+    }
   })
 
   backToStudentFieldsBtn.addEventListener('click', showStudentDetailsStep)
@@ -601,33 +666,44 @@
   window.addEventListener('open-class-modal', (e: Event) => {
     const customEvent = e as CustomEvent<TClassListing>
     const classData = customEvent.detail
-    activeClassData = classData
+    if (modal.open) return
+    activeRegistration = { classData, submitting: false }
     hasSubmittedSuccessfully = false
+    stopExpiryTimer()
 
     const session = getSessionDisplay(classData)
 
     summaryTitle.textContent = classData.title
     summaryDate.textContent = session.sessionText
     summaryPrice.textContent = `$${classData.price}`
-    summaryPriceNote.textContent = getPriceNote(classData)
-    // paypalLink.href = paypalUrl
+    const pricing = getRegistrationPricing(classData)
+    const earlyNote = pricing.earlyDeadline
+      ? `Early reservation: $${classData.earlyPrice} if payment is received by ${pricing.earlyDeadline} (Eastern time).`
+      : ''
+    const doorNote =
+      pricing.doorPrice !== undefined
+        ? `$${pricing.doorPrice} at the door, if space is available.`
+        : ''
+    summaryPriceNote.textContent = [earlyNote, doorNote]
+      .filter(Boolean)
+      .join(' ')
 
     form.reset()
     setPaymentMethod('Zelle')
 
     classTitleInput.value = classData.title
     sessionDetailsInput.value = session.sessionText
-    registrationSummaryInput.value = ''
-    paymentNoteInput.value = ''
 
     classSummary.classList.remove('hidden')
+    modal.setAttribute('aria-labelledby', 'modal-title')
     status.classList.add('hidden')
     status.textContent = ''
     successPanel.classList.add('hidden')
-    successPaypalLink.classList.add('hidden')
+    registrationProgress.classList.remove('hidden')
     modalFooter.classList.remove('hidden')
     submitRegistrationBtn.disabled = false
     submitRegistrationBtn.textContent = submitButtonDefaultText
+    backToStudentFieldsBtn.disabled = false
 
     paymentMethodInputs.forEach((input) => {
       input.disabled = false
@@ -639,7 +715,10 @@
     modalOpener = document.activeElement as HTMLElement
     lockBodyScroll()
     modal.showModal()
-    showStudentDetailsStep()
+    if (checkRegistrationWindow(classData)) {
+      showStudentDetailsStep()
+      watchRegistrationWindow(classData)
+    }
   })
 
   closeButtons.forEach((closeButton) => {
@@ -649,6 +728,9 @@
   })
 
   modal.addEventListener('close', () => {
+    if (modal.open) return
+    activeRegistration = null
+    stopExpiryTimer()
     unlockBodyScroll()
     modalOpener?.focus()
     modalOpener = null
@@ -664,18 +746,28 @@
     }
   })
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault()
-    if (!activeClassData) return
+    const registration = activeRegistration
+    if (
+      !modal.open ||
+      !registration ||
+      registration.submitting ||
+      hasSubmittedSuccessfully ||
+      registrationProgress.dataset.step !== 'payment'
+    ) {
+      return
+    }
+
+    const { classData } = registration
+    if (!checkRegistrationWindow(classData)) return
 
     const paymentMethod = getSelectedPaymentMethod()
     const formData = new FormData(form)
     const studentName = String(formData.get('studentName')).trim()
-    const memo = getPaymentMemo(activeClassData, studentName)
-    const session = getSessionDisplay(activeClassData)
-
-    registrationSummaryInput.value = `${studentName} registered for ${activeClassData.title}, ${session.displayDate}.`
-    paymentNoteInput.value =
+    const memo = getPaymentMemo(classData, studentName)
+    const session = getSessionDisplay(classData)
+    const paymentNote =
       paymentMethod === 'Zelle'
         ? 'Student plans to pay with Zelle.'
         : paymentMethod === 'PayPal / Card'
@@ -683,73 +775,104 @@
           : 'Student will arrange cash or credit card payment.'
 
     const data = new URLSearchParams()
-    data.append('form-name', 'registration')
-
-    for (const [key, value] of new FormData(form).entries()) {
-      if (typeof value === 'string') {
-        data.append(key, value)
-      }
+    for (const [key, value] of formData) {
+      if (typeof value === 'string') data.append(key, value)
     }
+    data.set('form-name', 'registration')
+    data.set(
+      'summary',
+      `${studentName} registered for ${classData.title}, ${session.displayDate}.`
+    )
+    data.set('paymentNote', paymentNote)
 
+    registration.submitting = true
     submitRegistrationBtn.disabled = true
     submitRegistrationBtn.textContent = 'Submitting...'
+    backToStudentFieldsBtn.disabled = true
+    paymentMethodInputs.forEach((input) => {
+      input.disabled = true
+    })
     status.classList.add('hidden')
     status.textContent = ''
 
-    fetch('/', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: data.toString(),
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Registration submission failed (${response.status})`)
-        }
-        const session = getSessionDisplay(activeClassData!)
+    try {
+      const response = await fetch('/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: data.toString(),
+      })
+      if (!modal.open || activeRegistration !== registration) return
+      if (!response.ok) {
+        throw new Error(`Registration submission failed (${response.status})`)
+      }
 
-        classSummary.classList.add('hidden')
-        successClass.textContent = activeClassData!.title
-        successSession.textContent = session.sessionText
-        successMeetupLink.href = activeClassData!.url
-        successPaymentInstructions.textContent =
-          paymentMethod === 'Zelle'
-            ? `To confirm your spot, send the applicable amount by Zelle to sararogers147@gmail.com. ${getPriceNote(activeClassData!)}`
-            : paymentMethod === 'PayPal / Card'
-              ? `To confirm your spot, open PayPal and complete payment. ${getPriceNote(activeClassData!)}`
-              : `To confirm your spot, call Sara to arrange cash or credit card payment. ${getPriceNote(activeClassData!)}`
-        successPaymentMemo.textContent = `Memo: ${memo}`
-        successPaypalLink.href = paypalUrl
-        successPaypalLink.classList.toggle(
-          'hidden',
-          paymentMethod !== 'PayPal / Card'
+      stopExpiryTimer()
+      const pricing = getRegistrationPricing(classData)
+      const amount = `$${pricing.advanceAmount}`
+      const isPayPal = paymentMethod === 'PayPal / Card'
+      const isArranged = paymentMethod === 'Cash or credit card'
+
+      successClass.textContent = classData.title
+      successSession.textContent = session.sessionText
+      successMeetupLink.href = classData.url
+      successPaymentInstructions.textContent =
+        paymentMethod === 'Zelle'
+          ? `Send ${amount} by Zelle to sararogers147@gmail.com.`
+          : isPayPal
+            ? `Open PayPal and enter ${amount} to pay with your PayPal account or linked card.`
+            : `Call Sara to arrange the ${amount} advance payment by cash or credit card.`
+
+      const paymentNotes = []
+      if (pricing.earlyDeadline) {
+        paymentNotes.push(
+          pricing.isEarly
+            ? `Sara must receive payment by ${pricing.earlyDeadline} (Eastern time) for this early rate. After that date, advance payment is $${classData.price}.`
+            : `Early pricing ended ${pricing.earlyDeadline} (Eastern time). The standard advance price applies.`
         )
+      }
+      if (pricing.doorPrice !== undefined) {
+        paymentNotes.push(
+          `Paying at the door is $${pricing.doorPrice}, if space is available.`
+        )
+      }
 
-        studentFields.classList.add('hidden')
-        paymentSection.classList.add('hidden')
-        paymentSectionHeading.classList.add('hidden')
-        registrationNote.classList.add('hidden')
-        modalFooter.classList.remove('hidden')
-        continueRegistrationBtn.classList.add('hidden')
-        backToStudentFieldsBtn.classList.add('hidden')
-        submitRegistrationBtn.classList.add('hidden')
-        submitRegistrationBtn.disabled = false
-        submitRegistrationBtn.textContent = submitButtonDefaultText
-        status.classList.add('hidden')
-        successPanel.classList.remove('hidden')
-        hasSubmittedSuccessfully = true
+      successPriceNote.textContent = paymentNotes.join(' ')
+      successPriceNote.classList.toggle('hidden', paymentNotes.length === 0)
+      successPaymentMemo.textContent = `Memo: ${memo}`
+      successPaypalLink.href = paypalUrl
+      successPaypalLink.classList.toggle('hidden', !isPayPal)
+      successCallLink.classList.toggle('hidden', !isArranged)
 
-        paymentMethodInputs.forEach((input) => {
-          input.disabled = true
-        })
+      classSummary.classList.add('hidden')
+      modal.setAttribute('aria-labelledby', 'registration-received')
+      studentFields.classList.add('hidden')
+      paymentSection.classList.add('hidden')
+      registrationNote.classList.add('hidden')
+      registrationProgress.classList.add('hidden')
+      modalFooter.classList.add('hidden')
+      successPanel.classList.remove('hidden')
+      hasSubmittedSuccessfully = true
+      modalContent.scrollTo({ top: 0 })
+      successHeading.focus()
+    } catch (error) {
+      if (!modal.open || activeRegistration !== registration) return
+      registration.submitting = false
+      if (!checkRegistrationWindow(classData)) return
+
+      status.textContent = 'Something went wrong. Please try again.'
+      status.classList.remove('hidden')
+      status.focus()
+      submitRegistrationBtn.disabled = false
+      submitRegistrationBtn.textContent = submitButtonDefaultText
+      backToStudentFieldsBtn.disabled = false
+      paymentMethodInputs.forEach((input) => {
+        input.disabled = false
       })
-      .catch((error) => {
-        status.textContent = 'Something went wrong. Please try again.'
-        status.className = 'mt-4 text-sm text-center text-red-700'
-        submitRegistrationBtn.disabled = false
-        submitRegistrationBtn.textContent = submitButtonDefaultText
-        console.error(error)
-      })
+      stopExpiryTimer()
+      watchRegistrationWindow(classData)
+      console.error(error)
+    }
   })
 </script>
