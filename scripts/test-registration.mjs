@@ -11,6 +11,7 @@ import {
   parseSessionDate,
 } from '../src/helpers/listingHelpers.ts'
 import { getRegistrationPricing } from '../src/helpers/registrationPricing.ts'
+import { trackFormSubmission } from '../src/utils/formAnalytics.ts'
 
 const firstClass = {
   title: 'A Taste of Improv',
@@ -151,6 +152,7 @@ const harness = (initialTime = '2027-01-23T21:00:00-05:00') => {
   }
   window.clearTimeout = (id) => timers.delete(id)
   const requests = []
+  const trackedSubmissions = []
 
   vm.runInNewContext(script, {
     window,
@@ -173,6 +175,7 @@ const harness = (initialTime = '2027-01-23T21:00:00-05:00') => {
     isUpcomingSession: (date) => isUpcomingSession(date, now),
     parseSessionDate,
     paypalUrl: 'https://example.test/pay',
+    trackFormSubmission: (event) => trackedSubmissions.push(event),
     URLSearchParams,
     FormData: class extends URLSearchParams {
       constructor() {
@@ -198,6 +201,7 @@ const harness = (initialTime = '2027-01-23T21:00:00-05:00') => {
     get,
     modal,
     requests,
+    trackedSubmissions,
     now: (value) => {
       now = Date.parse(value)
     },
@@ -230,6 +234,10 @@ test('one POST is sent per pending registration and old results cannot update a 
     app.open(secondClass)
     await app.requests[0][outcome]({ ok: true })
     await pending
+    assert.deepEqual(
+      app.trackedSubmissions,
+      outcome === 'resolve' ? ['class_registration_submitted'] : []
+    )
     assert.equal(app.get('success-class').textContent, '')
     assert.equal(app.get('registration-status').textContent, '')
     assert.equal(app.get('summary-title').textContent, secondClass.title)
@@ -282,6 +290,7 @@ test('each payment method shows the exact applicable amount and separate door pr
     const pending = app.submit()
     app.requests[0].resolve({ ok: true })
     await pending
+    assert.deepEqual(app.trackedSubmissions, ['class_registration_submitted'])
     assert.equal(app.get('success-class').textContent, firstClass.title)
     assert.equal(app.get('success-meetup-link').href, firstClass.url)
     assert.match(
@@ -322,4 +331,31 @@ test('the open modal shows the applicable advance price through the Eastern dead
   )
   assert.ok(app.get('summary-price-note').classes.has('hidden'))
   assert.match(app.get('summary-door-price').textContent, /\$110 at the door/)
+})
+
+test('only accepted production form events use the Google tag without form data', (t) => {
+  const sent = []
+  const simulatedWindow = {
+    location: { hostname: 'localhost' },
+    gtag: (...arguments_) => sent.push(arguments_),
+  }
+  Object.defineProperty(globalThis, 'window', {
+    value: simulatedWindow,
+    configurable: true,
+  })
+  t.after(() => delete globalThis.window)
+
+  trackFormSubmission('contact_inquiry_submitted')
+  simulatedWindow.location.hostname = 'adultactingcoach.com'
+  trackFormSubmission('contact_inquiry_submitted')
+  trackFormSubmission('class_registration_submitted')
+  assert.deepEqual(sent, [
+    ['event', 'contact_inquiry_submitted'],
+    ['event', 'class_registration_submitted'],
+  ])
+
+  simulatedWindow.gtag = () => {
+    throw new Error('analytics unavailable')
+  }
+  assert.doesNotThrow(() => trackFormSubmission('contact_inquiry_submitted'))
 })

@@ -154,8 +154,13 @@ const { enableInquiryTopic = false } = Astro.props
 <!-- Form Submission Script -->
 <script>
   import { selfTapeInquiryTopic } from '../data/contact'
+  import { trackFormSubmission } from '../utils/formAnalytics'
 
   const contactForm = document.querySelector<HTMLFormElement>('#contact-form')
+  const submitButton = contactForm?.querySelector<HTMLButtonElement>(
+    'button[type="submit"]'
+  )
+  let isSubmitting = false
   const isSelfTapeInquiry =
     contactForm?.hasAttribute('data-enable-inquiry-topic') &&
     new URLSearchParams(window.location.search).get('topic') ===
@@ -176,6 +181,7 @@ const { enableInquiryTopic = false } = Astro.props
 
   const handleSubmit = (e: SubmitEvent) => {
     e.preventDefault()
+    if (isSubmitting) return
     const form = e.target as HTMLFormElement
     const successMessage = document.getElementById('success-message')
     const errorMessage = document.getElementById('contact-error')
@@ -190,6 +196,10 @@ const { enableInquiryTopic = false } = Astro.props
     for (const [key, value] of formData) {
       if (typeof value === 'string') data.append(key, value)
     }
+
+    data.set('form-name', 'contact')
+    isSubmitting = true
+    if (submitButton) submitButton.disabled = true
 
     fetch('/', {
       method: 'POST',
@@ -214,9 +224,11 @@ const { enableInquiryTopic = false } = Astro.props
           )
         }, 10)
         successMessage?.focus()
-        console.log('Form successfully submitted')
+        trackFormSubmission('contact_inquiry_submitted')
       })
       .catch((error) => {
+        isSubmitting = false
+        if (submitButton) submitButton.disabled = false
         errorMessage?.classList.remove('hidden')
         console.error(error)
       })

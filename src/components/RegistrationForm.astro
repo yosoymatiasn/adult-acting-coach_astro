@@ -384,6 +384,7 @@ import { saraPhone } from '../data/contact'
     parseSessionDate,
   } from '../helpers/listingHelpers'
   import { getRegistrationPricing } from '../helpers/registrationPricing'
+  import { trackFormSubmission } from '../utils/formAnalytics'
 
   const modal = document.getElementById(
     'classRegistrationModal'
@@ -817,10 +818,11 @@ import { saraPhone } from '../data/contact'
         },
         body: data.toString(),
       })
-      if (!modal.open || activeRegistration !== registration) return
       if (!response.ok) {
         throw new Error(`Registration submission failed (${response.status})`)
       }
+      trackFormSubmission('class_registration_submitted')
+      if (!modal.open || activeRegistration !== registration) return
 
       stopExpiryTimer()
       const pricing = getRegistrationPricing(classData)
