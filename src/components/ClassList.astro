@@ -1,5 +1,9 @@
 ---
-import { getClassListings, type TClassListing } from '../data/classes'
+import {
+  getClassListings,
+  getSharedClassVenue,
+  type TClassListing,
+} from '../data/classes'
 import { ClassType } from '../data/classes/classes'
 import { formatSessionMonth } from '../helpers/listingHelpers'
 import ClassCard from './ClassCard.astro'
@@ -23,9 +27,12 @@ const formats = [
   },
 ]
 
+const visibleSessions = getClassListings().filter(
+  (session) => !selectedType || session.type === selectedType
+)
+const sharedVenue = getSharedClassVenue(visibleSessions)
 const sessionsByMonth = new Map<string, TClassListing[]>()
-for (const session of getClassListings()) {
-  if (selectedType && session.type !== selectedType) continue
+for (const session of visibleSessions) {
   const month = formatSessionMonth(session.date)
   const sessions = sessionsByMonth.get(month) ?? []
   sessions.push(session)
@@ -59,14 +66,24 @@ for (const session of getClassListings()) {
   {
     sessionsByMonth.size > 0 ? (
       <>
-        <p class="mt-3 text-sm text-gray-600">All times Eastern</p>
-        <div class="mt-4 space-y-8">
+        <p class="mt-2 text-sm text-gray-600 sm:mt-3">
+          {sharedVenue && (
+            <>
+              <strong class="text-gray-900">{sharedVenue.name}</strong>
+              {' · '}
+              {sharedVenue.address}
+              {' · '}
+            </>
+          )}
+          All times Eastern
+        </p>
+        <div class="mt-2 space-y-8 sm:mt-4">
           {[...sessionsByMonth].map(([month, sessions]) => (
             <section>
               <h2 class="mb-2 text-lg md:text-xl">{month}</h2>
               <ol role="list" class="space-y-2.5 sm:space-y-3">
                 {sessions.map((session) => (
-                  <ClassCard classData={session} />
+                  <ClassCard classData={session} showVenue={!sharedVenue} />
                 ))}
               </ol>
             </section>

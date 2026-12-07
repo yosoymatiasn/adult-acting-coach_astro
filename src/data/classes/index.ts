@@ -21,3 +21,17 @@ export const getClassListings = (now = Date.now()): TClassListing[] =>
     'classSlug',
     'class'
   )
+
+export const getSharedClassVenue = (sessions: Pick<TSession, 'venue'>[]) => {
+  const venue = sessions[0]?.venue
+  if (!venue) return undefined
+
+  return sessions.every(
+    (session) =>
+      session.venue?.name === venue.name &&
+      session.venue.address === venue.address &&
+      session.venue.parking === venue.parking
+  )
+    ? venue
+    : undefined
+}
