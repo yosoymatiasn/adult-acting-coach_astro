@@ -1,4 +1,5 @@
 ---
+import Image from 'astro/components/Image.astro'
 import type { TClassListing } from '../data/classes'
 import { ClassType } from '../data/classes/classes'
 import { getClassSessionHref } from '../helpers/classSessionLinks'
@@ -32,35 +33,50 @@ const sessionLabel = `${classData.title}, ${date}, ${time} Eastern time`
   data-class-early-bird-days={classData.earlyBirdDays}
   class="rounded-lg border border-purple/15 bg-white p-3.5 shadow-sm shadow-purple/5 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6 sm:p-5"
 >
-  <div class="min-w-0">
-    <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-sm">
-      <time
-        datetime={parseSessionDate(classData.date).toISOString()}
-        class="font-semibold text-gray-900">{date}</time
-      >
-      <span class="text-gray-700">{time}</span>
-    </div>
+  <div class="relative min-w-0 sm:min-h-24 sm:pl-28 lg:min-h-28 lg:pl-32">
+    <div
+      class="min-h-20 pl-[5.75rem] min-[23.4375rem]:min-h-[5.5rem] min-[23.4375rem]:pl-[6.25rem] sm:min-h-0 sm:pl-0"
+    >
+      <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-sm">
+        <time
+          datetime={parseSessionDate(classData.date).toISOString()}
+          class="font-semibold text-gray-900">{date}</time
+        >
+        <span class="text-gray-700">{time}</span>
+      </div>
 
-    <h3 class="mb-0 mt-1.5 text-lg font-bold leading-tight md:text-xl">
-      <a
-        href={detailsHref}
-        aria-label={sessionLabel}
-        class="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple"
-      >
-        {classData.title}
-      </a>
-    </h3>
+      <h3 class="mb-0 mt-1.5 text-lg font-bold leading-tight md:text-xl">
+        <a
+          href={detailsHref}
+          aria-label={sessionLabel}
+          class="group rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple"
+        >
+          <Image
+            src={classData.imageUrl}
+            alt=""
+            width={176}
+            height={176}
+            widths={[88, 112, 176, 224]}
+            sizes="(min-width: 64rem) 112px, (min-width: 40rem) 96px, (min-width: 23.4375rem) 88px, 80px"
+            fit="cover"
+            loading="lazy"
+            class="absolute left-0 top-0 size-20 rounded-md bg-purple/5 object-cover object-top group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-purple min-[23.4375rem]:size-[5.5rem] sm:size-24 lg:size-28"
+          />
+          {classData.title}
+        </a>
+      </h3>
 
-    <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-      <span
-        class:list={[
-          'rounded px-2 py-0.5 font-semibold text-purple',
-          isWorkshop ? 'bg-purple/5' : 'bg-purple/10',
-        ]}
-      >
-        {isWorkshop ? 'One-day workshop' : 'Multiweek class'}
-      </span>
-      <span class="text-gray-700">{classData.duration}</span>
+      <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+        <span
+          class:list={[
+            'rounded px-2 py-0.5 font-semibold text-purple',
+            isWorkshop ? 'bg-purple/5' : 'bg-purple/10',
+          ]}
+        >
+          {isWorkshop ? 'One-day workshop' : 'Multiweek class'}
+        </span>
+        <span class="text-gray-700">{classData.duration}</span>
+      </div>
     </div>
 
     <p class="mt-2 line-clamp-2 text-sm leading-5 text-gray-700">
