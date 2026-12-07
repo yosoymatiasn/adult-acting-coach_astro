@@ -1,3 +1,7 @@
+import { artServeVenue, type Venue } from '../venues.ts'
+
+export { artServeVenue } from '../venues.ts'
+
 export type TSession = {
   classSlug: string
   date: string
@@ -9,17 +13,7 @@ export type TSession = {
   doorPrice?: number
   earlyBirdDays?: number
   showcaseSlug?: string
-  venue?: {
-    name: string
-    address: string
-    parking?: string
-  }
-}
-
-export const artServeVenue = {
-  name: 'ArtServe',
-  address: '1350 E. Sunrise Blvd, Fort Lauderdale, FL 33304',
-  parking: 'Free parking',
+  venue?: Venue
 }
 
 export const sessions: TSession[] = [

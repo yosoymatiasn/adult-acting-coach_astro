@@ -50,6 +50,17 @@ const timeRange = formatTimeRange(showData.date, showData.endDate)
       </p>
     </div>
 
+    {
+      showData.venue && (
+        <p class="mt-2 text-sm text-gray-700">
+          <span class="block font-semibold text-gray-900">
+            {showData.venue.name}
+          </span>
+          {showData.venue.address}
+        </p>
+      )
+    }
+
     <p class="mt-3 text-base line-clamp-3 text-gray-700">
       {showData.description}
     </p>
@@ -68,9 +79,10 @@ const timeRange = formatTimeRange(showData.date, showData.endDate)
         href={showData.url}
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-block rounded-md bg-purple px-8 py-3 text-center font-semibold text-white shadow-md transition-colors duration-200 hover:bg-purple-light"
+        aria-label={`RSVP on Meetup for ${showData.title}, ${date}`}
+        class="inline-block rounded-md bg-purple px-4 py-3 text-center font-semibold text-white shadow-md transition-colors duration-200 hover:bg-purple-light sm:px-6"
       >
-        RSVP
+        RSVP on Meetup
       </a>
     </div>
   </div>
