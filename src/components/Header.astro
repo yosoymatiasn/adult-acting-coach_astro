@@ -4,7 +4,7 @@ import { navLinks, type NavLink } from '../data/nav'
 import Image from 'astro/components/Image.astro'
 import logo from '../assets/images/logo.png'
 
-const currentPath = Astro.url.pathname
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
 ---
 
 <header
@@ -15,7 +15,9 @@ const currentPath = Astro.url.pathname
     class="container relative z-50 mx-auto flex items-center justify-between px-4"
   >
     <a
+      id="mobile-logo-link"
       href="/"
+      aria-current={currentPath === '/' ? 'page' : undefined}
       class="flex h-12 w-12 items-center justify-center rounded-full bg-white p-2 ring-1 ring-purple/15 lg:hidden"
     >
       <Image
@@ -31,6 +33,7 @@ const currentPath = Astro.url.pathname
     <!-- Desktop Nav -->
     <nav
       id="desktop-nav"
+      aria-label="Primary"
       class="mx-auto hidden items-center gap-4 rounded-full border border-purple/10 bg-white/95 px-5 py-3 text-purple shadow-lg shadow-purple/10 backdrop-blur-md transition-[padding,box-shadow,background-color] duration-300 lg:flex"
     >
       <!-- Logo -->
@@ -71,6 +74,7 @@ const currentPath = Astro.url.pathname
     <!-- Hamburger Button -->
     <button
       id="hamburger"
+      type="button"
       class="relative z-50 ml-auto flex h-11 w-11 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border border-purple/20 bg-white text-purple shadow-sm lg:hidden"
       aria-label="Toggle menu"
       aria-expanded="false"
@@ -99,9 +103,10 @@ const currentPath = Astro.url.pathname
     aria-hidden="true"
     inert
   >
-    <div
+    <nav
       id="mobile-menu-panel"
-      class="pointer-events-none mx-auto max-w-md overflow-hidden rounded-b-2xl border border-purple/10 bg-white shadow-2xl shadow-purple/20"
+      aria-label="Primary"
+      class="pointer-events-none mx-auto max-w-md overflow-y-auto overscroll-contain rounded-b-2xl border border-purple/10 bg-white shadow-2xl shadow-purple/20"
     >
       <div class="flex items-center gap-3 border-b border-purple/10 px-5 py-4">
         <span
@@ -127,6 +132,7 @@ const currentPath = Astro.url.pathname
       <div class="space-y-3 px-5 py-5">
         <a
           href="/classes"
+          aria-current={currentPath === '/classes' ? 'page' : undefined}
           class="block rounded-md bg-purple px-4 py-3 text-center text-lg font-semibold text-white transition-colors hover:bg-purple-light"
         >
           View Classes
@@ -134,6 +140,7 @@ const currentPath = Astro.url.pathname
 
         <a
           href="/contact"
+          aria-current={currentPath === '/contact' ? 'page' : undefined}
           class="block rounded-md border border-purple/25 px-4 py-3 text-center text-lg font-semibold text-purple transition-colors hover:bg-purple/10"
         >
           Contact Sara
@@ -149,7 +156,11 @@ const currentPath = Astro.url.pathname
               .map((link: NavLink) => (
                 <a
                   href={link.href}
-                  class="rounded-md bg-purple/5 px-3 py-3 text-center text-base font-semibold transition-colors hover:bg-purple/10"
+                  aria-current={currentPath === link.href ? 'page' : undefined}
+                  class:list={[
+                    'rounded-md px-3 py-3 text-center text-base font-semibold transition-colors hover:bg-purple/10',
+                    currentPath === link.href ? 'bg-purple/10' : 'bg-purple/5',
+                  ]}
                 >
                   {link.label}
                 </a>
@@ -157,8 +168,14 @@ const currentPath = Astro.url.pathname
           }
         </div>
       </div>
-    </div>
+    </nav>
   </div>
+
+  <style>
+    #mobile-menu-panel {
+      max-height: calc(100dvh - var(--mobile-header-height, 5rem) - 0.75rem);
+    }
+  </style>
 
   <!-- Toggle Script -->
   <script>
@@ -166,10 +183,18 @@ const currentPath = Astro.url.pathname
       const hamburger = document.getElementById('hamburger')
       const menu = document.getElementById('mobile-menu')
       const menuPanel = document.getElementById('mobile-menu-panel')
+      const pageBackground = document.querySelectorAll<HTMLElement>(
+        '#skip-to-main, #mobile-logo-link, #main-content, body > footer'
+      )
       const menuBackdrop = document.getElementById('mobile-menu-backdrop')
       const header = document.getElementById('site-header')
       const desktopNav = document.getElementById('desktop-nav')
       const desktopLogoLink = document.getElementById('desktop-logo-link')
+      if (!hamburger || !menu || !menuPanel || !menuBackdrop || !header) return
+
+      const links = menuPanel.querySelectorAll<HTMLAnchorElement>('a')
+      const firstLink = links[0]
+      const lastLink = links[links.length - 1]
 
       const bar1 = document.getElementById('bar1')
       const bar2 = document.getElementById('bar2')
@@ -178,34 +203,43 @@ const currentPath = Astro.url.pathname
       let isOpen = false
       let isScrolled = false
 
-      const setMenuOpen = (nextOpen: boolean) => {
+      const setMenuOpen = (nextOpen: boolean, restoreFocus = true) => {
+        if (isOpen === nextOpen) return
         isOpen = nextOpen
-        menu?.classList.add('pointer-events-none')
-        menu?.classList.remove('pointer-events-auto')
-        menuPanel?.classList.toggle('pointer-events-none', !isOpen)
-        menuPanel?.classList.toggle('pointer-events-auto', isOpen)
-        menu?.classList.toggle('opacity-0', !isOpen)
-        menu?.classList.toggle('opacity-100', isOpen)
-        menu?.classList.toggle('-translate-y-4', !isOpen)
-        menu?.classList.toggle('translate-y-0', isOpen)
-        menu?.classList.toggle('scale-95', !isOpen)
-        menu?.classList.toggle('scale-100', isOpen)
-        menu?.setAttribute('aria-hidden', String(!isOpen))
-        menu?.toggleAttribute('inert', !isOpen)
-        menuBackdrop?.classList.toggle('pointer-events-none', !isOpen)
-        menuBackdrop?.classList.toggle('pointer-events-auto', isOpen)
-        menuBackdrop?.classList.toggle('opacity-0', !isOpen)
-        menuBackdrop?.classList.toggle('opacity-100', isOpen)
-        menuBackdrop?.setAttribute('aria-hidden', String(!isOpen))
-        hamburger?.setAttribute('aria-expanded', String(isOpen))
+
+        menuPanel.classList.toggle('pointer-events-none', !isOpen)
+        menuPanel.classList.toggle('pointer-events-auto', isOpen)
+        menu.classList.toggle('opacity-0', !isOpen)
+        menu.classList.toggle('opacity-100', isOpen)
+        menu.classList.toggle('-translate-y-4', !isOpen)
+        menu.classList.toggle('translate-y-0', isOpen)
+        menu.classList.toggle('scale-95', !isOpen)
+        menu.classList.toggle('scale-100', isOpen)
+        menu.setAttribute('aria-hidden', String(!isOpen))
+        menu.inert = !isOpen
+        menuBackdrop.classList.toggle('pointer-events-none', !isOpen)
+        menuBackdrop.classList.toggle('pointer-events-auto', isOpen)
+        menuBackdrop.classList.toggle('opacity-0', !isOpen)
+        menuBackdrop.classList.toggle('opacity-100', isOpen)
+        hamburger.setAttribute('aria-expanded', String(isOpen))
 
         bar1?.classList.toggle('rotate-45', isOpen)
         bar1?.classList.toggle('translate-y-2', isOpen)
-
         bar2?.classList.toggle('opacity-0', isOpen)
-
         bar3?.classList.toggle('-rotate-45', isOpen)
         bar3?.classList.toggle('-translate-y-2', isOpen)
+
+        pageBackground.forEach((element) => {
+          element.inert = isOpen
+        })
+        document.documentElement.classList.toggle('overflow-hidden', isOpen)
+
+        if (isOpen) {
+          menuPanel.scrollTop = 0
+          firstLink?.focus({ preventScroll: true })
+        } else if (restoreFocus) {
+          hamburger.focus({ preventScroll: true })
+        }
       }
 
       const setScrolled = (nextScrolled: boolean) => {
@@ -241,47 +275,62 @@ const currentPath = Astro.url.pathname
 
       handleScroll()
       window.addEventListener('scroll', handleScroll, { passive: true })
+      new ResizeObserver(() => {
+        menuPanel.style.setProperty(
+          '--mobile-header-height',
+          `${header.offsetHeight}px`
+        )
+      }).observe(header)
 
-      // Toggle menu and animate hamburger
-      hamburger?.addEventListener('click', () => {
+      hamburger.addEventListener('click', () => {
         setMenuOpen(!isOpen)
       })
 
-      menuBackdrop?.addEventListener('click', () => {
-        setMenuOpen(false)
-      })
-
-      header?.addEventListener('click', (event) => {
+      header.addEventListener('click', (event) => {
         const target = event.target as Node
-
         if (
           isOpen &&
-          !hamburger?.contains(target) &&
-          !menuPanel?.contains(target)
+          !hamburger.contains(target) &&
+          !menuPanel.contains(target)
         ) {
           setMenuOpen(false)
         }
       })
 
       document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && isOpen) {
+        if (!isOpen) return
+        if (event.key === 'Escape') {
+          event.preventDefault()
           setMenuOpen(false)
-          hamburger?.focus()
+        }
+
+        if (event.key !== 'Tab' || !lastLink) return
+        if (event.shiftKey && document.activeElement === hamburger) {
+          event.preventDefault()
+          lastLink.focus()
+        } else if (!event.shiftKey && document.activeElement === lastLink) {
+          event.preventDefault()
+          hamburger.focus({ preventScroll: true })
         }
       })
 
-      menu?.querySelectorAll('a').forEach((link) => {
+      links.forEach((link) => {
         link.addEventListener('click', () => {
           setMenuOpen(false)
         })
       })
 
-      // Reset on desktop resize
-      const mediaQuery = window.matchMedia('(min-width: 1024px)')
-      mediaQuery.addEventListener('change', (e) => {
-        if (e.matches) {
-          setMenuOpen(false)
-        }
+      window
+        .matchMedia('(min-width: 64rem)')
+        .addEventListener('change', (event) => {
+          if (event.matches && isOpen) {
+            setMenuOpen(false, false)
+            desktopLogoLink?.focus({ preventScroll: true })
+          }
+        })
+
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) setMenuOpen(false, false)
       })
     })
   </script>
